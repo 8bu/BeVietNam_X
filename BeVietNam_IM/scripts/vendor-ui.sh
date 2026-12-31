@@ -16,7 +16,7 @@ npm install --silent --no-audit --no-fund --prefix "$work" \
 {
     echo '@import "tailwindcss" source(none);'
     echo '@import "basecoat-css/base/base.css";'
-    for name in button dialog card badge; do
+    for name in button; do
         echo "@import \"basecoat-css/components/$name.css\";"
     done
     echo '@import "basecoat-css/styles/nova.css";'
@@ -28,11 +28,10 @@ mkdir -p "$out"
 # other are dropped.
 cat > "$work/purge.config.cjs" <<'CONFIG'
 module.exports = { content: [{ extension: "html", raw: `
-    btn badge dialog card
-    html body section main div nav header footer p h1 h2 span small strong button a img code textarea svg path
-    dialog open type text hidden disabled
-    aria-haspopup aria-controls
-    data-side data-align data-variant outline ghost data-size sm icon
+    btn
+    html body section main div header footer p h1 span button a img code label textarea
+    type text hidden disabled
+    data-variant outline ghost data-size sm
 ` }] };
 CONFIG
 rm -f "$out"/*

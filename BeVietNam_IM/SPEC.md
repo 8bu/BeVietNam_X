@@ -49,7 +49,7 @@ Source: [BRIEF.md](BRIEF.md). Order of work: **VNI first**, Telex second. This d
 
 ## Demo
 
-A static page, local only: a textarea in the ordinary Be Vietnam Pro that shows the typed keys, the same text in the VNI font beside it (below it on a phone), both on one screen, examples, and font downloads. It copies the typed text from one to the other, unchanged. It must work on an iPhone.
+A static page, local only: one column with font downloads, a textarea in the ordinary Be Vietnam Pro that shows the typed keys, directly under it the same text in the VNI font, large, and example phrases. It copies the typed text from one to the other, unchanged. It must work on an iPhone, with both texts visible above the keyboard.
 
 ## Not in this stage
 

@@ -37,7 +37,7 @@ def open_page(browser, site, **options):
     page.goto(site)
     for family in ('"BeVietNam VNI"', PLAIN):
         assert page.evaluate("f => document.fonts.load(`24px ${f}`).then(faces => faces.length)", family) == 1
-    page.add_style_tag(content="textarea { caret-color: transparent; outline: 0 }")
+    page.add_style_tag(content="textarea { caret-color: transparent } #type { border-color: var(--border) !important }")
     return page
 
 
@@ -62,22 +62,26 @@ def assert_shows(page, expected, message=None):
     assert same, message
 
 
-def assert_both_on_screen(page):
-    """Typed and rendered text are whole on the screen, and the page does not scroll."""
-    size = page.evaluate("[innerWidth, innerHeight, document.documentElement.scrollWidth, document.documentElement.scrollHeight]")
-    width, height, scroll_width, scroll_height = size
-    assert scroll_width <= width and scroll_height <= height
+def assert_both_visible(page, height=None):
+    """The rendered text is directly under the typed keys, both whole on the screen.
+
+    height: what a keyboard leaves of the screen; the layout viewport keeps its size.
+    """
+    width, full, scroll_width = page.evaluate("[innerWidth, innerHeight, document.documentElement.scrollWidth]")
+    assert scroll_width <= width
     typed, result = page.locator("textarea").bounding_box(), page.locator("#result").bounding_box()
     for box in (typed, result):
-        assert box["width"] >= 300 and box["height"] >= 100
+        assert box["width"] >= 300 and box["height"] >= 36
         assert box["x"] >= 0 and box["y"] >= 0
-        assert box["x"] + box["width"] <= width and box["y"] + box["height"] <= height
+        assert box["x"] + box["width"] <= width and box["y"] + box["height"] <= (height or full)
+    assert typed["y"] + typed["height"] <= result["y"] <= typed["y"] + typed["height"] + 2
     return typed, result
 
 
-def test_side_by_side(page):
-    typed, result = assert_both_on_screen(page)
-    assert typed["x"] + typed["width"] <= result["x"]
+def test_one_centred_column(page):
+    typed, result = assert_both_visible(page)
+    assert typed["width"] <= 720
+    assert abs(typed["x"] + typed["width"] / 2 - 720) <= 8
 
 
 def test_live_typing(page):
@@ -128,10 +132,8 @@ def test_clear_empties_both(page):
 
 
 def test_example_fills_both(page):
-    page.get_by_role("button", name="Examples").click()
-    page.get_by_role("button", name="Truong72").click()
-    assert not page.locator("dialog").is_visible()
     typed = "Truong72 D9ai5 ho5c"
+    page.get_by_role("button", name="Truong72").click()
     assert page.locator("textarea").input_value() == typed
     assert page.locator("#result").text_content() == typed
 
@@ -145,16 +147,23 @@ def test_downloads(page, font_path):
 def test_logo_and_styles_load(page):
     assert page.locator("h1 img").evaluate("e => e.complete && e.naturalWidth > 0")
     icon = page.locator("link[rel=icon]").get_attribute("href")
-    for name in (icon, "basecoat.css", "LICENSE.md", "OFL.txt"):
+    for name in (icon, "wordmark.svg", "basecoat.css", "LICENSE.md", "OFL.txt"):
         assert page.request.get(page.url + name).ok, name
+
+
+def keyboard(page, visible):
+    """What iOS does: the visual viewport shrinks, the layout viewport does not."""
+    page.evaluate("""height => {
+        Object.defineProperty(visualViewport, "height", { configurable: true, get: () => height });
+        visualViewport.dispatchEvent(new Event("resize"));
+    }""", visible)
 
 
 def test_iphone(browser, site, playwright):
     if browser.browser_type.name != "webkit":
         pytest.skip("Safari's engine only")
-    page = open_page(browser, site, **playwright.devices["iPhone 13"])
-    typed, result = assert_both_on_screen(page)
-    assert typed["y"] + typed["height"] <= result["y"]  # stacked
+    page = open_page(browser, site, **{**playwright.devices["iPhone 13"], "viewport": {"width": 390, "height": 844}})
+    assert_both_visible(page)
     area = page.locator("textarea")
     # iOS zooms into a text box below 16px.
     assert area.evaluate("e => parseFloat(getComputedStyle(e).fontSize)") >= 16
@@ -163,8 +172,14 @@ def test_iphone(browser, site, playwright):
     area.fill("")
     area.press_sequentially("truong72")
     assert_shows(page, expected)
-    # The height left above the keyboard: both texts stay on screen.
-    page.set_viewport_size({"width": 390, "height": 340})
-    page.wait_for_function("document.body.clientHeight <= 340")
-    assert_both_on_screen(page)
+    keyboard(page, 424)
+    assert_both_visible(page, 424)
+    assert not page.locator("header").is_visible()
+    # A long text scrolls inside the two boxes, which follow the caret.
+    area.press_sequentially(" Tie61ng Vie65t co1 da61u" * 8)
+    assert_both_visible(page, 424)
+    for box in (area, page.locator("#result")):
+        assert box.evaluate("e => e.scrollTop + e.clientHeight >= e.scrollHeight - 1 && e.clientHeight >= 60")
+    area.blur()
+    assert page.locator("header").is_visible()
     page.context.close()
