@@ -19,7 +19,7 @@ uv run python build.py   # both fonts (.ttf, .woff2) and the demo site into dist
 
 ## Demo
 
-`dist/` is a static site; its page shows the VNI font. To open it from an iPhone or another
+`dist/` is a static site; its page shows either font, with a VNI / Telex switch. To serve it on the LAN and open it from an iPhone or another
 computer on the same network:
 
 ```sh

@@ -36,7 +36,7 @@ def open_page(browser, site, **options):
     context = browser.new_context(**options)
     page = context.new_page()
     page.goto(site)
-    for family in ('"BeVietNam VNI"', PLAIN):
+    for family in ('"BeVietNam VNI"', '"BeVietNam Telex"', PLAIN):
         assert page.evaluate("f => document.fonts.load(`24px ${f}`).then(faces => faces.length)", family) == 1
     page.add_style_tag(content="textarea { caret-color: transparent } #type { border-color: var(--border) !important }")
     return page
@@ -103,7 +103,7 @@ def test_preview_keeps_the_keys(page):
     assert "Plain" in preview.evaluate("e => getComputedStyle(e).fontFamily")
     assert preview.evaluate("e => !e.isContentEditable")
     plain = preview.screenshot()
-    preview.evaluate("e => e.style.fontFamily = 'var(--vni)'")
+    preview.evaluate("e => e.style.fontFamily = 'var(--im)'")
     differs = preview.screenshot() != plain
     assert differs
 
@@ -160,6 +160,66 @@ def test_downloads(page, font_path):
     for label, path in (("TTF", font_path), ("WOFF2", font_path.with_suffix(".woff2"))):
         href = page.get_by_role("link", name=label, exact=True).get_attribute("href")
         assert page.request.get(page.url + href).body() == path.read_bytes()
+
+
+def switch(page, name):
+    page.get_by_role("button", name=name, exact=True).click()
+    page.evaluate("document.fonts.ready.then(() => 0)")
+
+
+def test_switch_to_telex(page, font_path):
+    area = page.locator("textarea")
+    switch(page, "Telex")
+    assert page.get_by_label("Type Telex here").count() == 1
+    assert "nặng" in page.locator("#keys").inner_text() and "dd" in page.locator("#keys").inner_text()
+    assert "keep the letter" in page.locator("#note").text_content()
+    assert area.input_value() == "Xin chaof tamj bieetj"  # the untouched example follows
+    for label in ("TTF", "WOFF2"):
+        href = page.get_by_role("link", name=label, exact=True).get_attribute("href")
+        built = font_path.parent / f"BeVietNam_Telex-Regular.{label.lower()}"
+        assert page.request.get(page.url + href).body() == built.read_bytes()
+    expected = picture_of_unicode(page, "trường")
+    area.fill("")
+    area.press_sequentially("truowngf")
+    assert_shows(page, expected)
+    page.get_by_role("button", name="Truowngf").click()
+    assert page.locator("#typed").text_content() == "Truowngf DDaij hojc"
+
+    switch(page, "VNI")
+    assert page.get_by_label("Type VNI here").count() == 1
+    assert area.input_value() == "Truong72 D9ai5 ho5c"
+    assert page.get_by_role("link", name="TTF").get_attribute("href") == "BeVietNam_VNI-Regular.ttf"
+
+
+def test_switch_keeps_own_text(page):
+    area = page.locator("textarea")
+    area.fill("chao2 ban")
+    switch(page, "Telex")
+    assert area.input_value() == "chao2 ban"
+    assert page.locator("#typed").text_content() == "chao2 ban"
+
+
+def test_choice_is_remembered(page):
+    switch(page, "Telex")
+    page.reload()
+    assert page.get_by_role("button", name="Telex", exact=True).get_attribute("aria-pressed") == "true"
+    assert page.locator("textarea").input_value() == "Xin chaof tamj bieetj"
+    assert "Telex" in page.locator("textarea").evaluate("e => getComputedStyle(e).fontFamily")
+    switch(page, "VNI")
+    page.reload()
+    assert page.locator("textarea").input_value() == "Xin chao2 tam5 biet65"
+
+
+@pytest.mark.parametrize("width", [320, 375, 390, 430])
+def test_narrow_header_fits(browser, site, width):
+    page = open_page(browser, site, viewport={"width": width, "height": 700})
+    for name in ("Telex", "VNI"):
+        switch(page, name)
+        assert page.evaluate("document.documentElement.scrollWidth") <= width
+        # The logo is not squeezed by the controls.
+        ratio = "e => e.width / e.height - e.naturalWidth / e.naturalHeight"
+        assert abs(page.locator("h1 img").evaluate(ratio)) < 0.2
+    page.context.close()
 
 
 def test_logo_and_styles_load(page):

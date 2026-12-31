@@ -8,10 +8,13 @@
 <style>
 @font-face { font-family: "BeVietNam VNI"; font-display: block;
   src: url(BeVietNam_VNI-Regular.woff2) format("woff2"), url(BeVietNam_VNI-Regular.ttf) format("truetype"); }
+@font-face { font-family: "BeVietNam Telex"; font-display: block;
+  src: url(BeVietNam_Telex-Regular.woff2) format("woff2"), url(BeVietNam_Telex-Regular.ttf) format("truetype"); }
 @font-face { font-family: "Be Vietnam Pro Plain"; font-display: block;
   src: url(BeVietnamPro-Regular.ttf) format("truetype"); }
 :root { --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --vni: "BeVietNam VNI", sans-serif; --plain: "Be Vietnam Pro Plain", sans-serif; }
+  --im: "BeVietNam VNI", sans-serif; --plain: "Be Vietnam Pro Plain", sans-serif; }
+:root[data-method="telex"] { --im: "BeVietNam Telex", sans-serif; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { margin: 0; background: #fff; font: 14px/1.6 system-ui, sans-serif; }
 #page { box-sizing: border-box; max-width: 752px; margin: 0 auto;
@@ -22,6 +25,10 @@ body { margin: 0; background: #fff; font: 14px/1.6 system-ui, sans-serif; }
 header { display: flex; align-items: center; gap: 8px; margin-bottom: 32px; }
 h1 { margin: 0 auto 0 0; }
 h1 img { display: block; height: 26px; }
+#method { display: flex; gap: 2px; margin-right: 8px; padding: 2px; border: 1px solid var(--border);
+  border-radius: var(--radius); }
+#method button { height: 24px; }
+#method [aria-pressed="true"] { background: var(--muted); }
 
 /* What the font makes of the keys, and the keys: one unit. */
 #type { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: calc(var(--radius) * 1.6); }
@@ -32,14 +39,14 @@ textarea, #typed { box-sizing: border-box; width: 100%; margin: 0; overflow: aut
   white-space: pre-wrap; overflow-wrap: anywhere; }
 textarea { flex: none; display: block; resize: none; border: 0; outline: 0; min-height: 3.2em; max-height: 60vh;
   padding: 10px 16px 14px; background: transparent; color: var(--foreground); caret-color: var(--foreground);
-  font: 44px/1.5 var(--vni); }
+  font: 44px/1.5 var(--im); }
 textarea:focus-visible { outline: 0; }
 #preview { display: flex; flex-direction: column; border-top: 1px solid var(--border); }
 #preview .label { flex: none; }
 #typed { max-height: 120px; padding: 0 16px 10px; color: var(--muted-foreground); font: 14px/1.6 var(--plain); }
 
 #phrases { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 40px; }
-#phrases button { height: 34px; border-radius: 999px; font: 14px/1.6 var(--vni); }
+#phrases button { height: 34px; border-radius: 999px; font: 14px/1.6 var(--im); }
 
 #keys { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding-top: 16px; border-top: 1px solid var(--border);
   font-size: 13px; }
@@ -49,9 +56,16 @@ footer { margin-top: 32px; color: var(--muted-foreground); font-size: 12px; }
 footer a { color: inherit; }
 
 @media (max-width: 720px) {
-  header { margin-bottom: 16px; }
+  header { gap: 6px; margin-bottom: 16px; }
   h1 img { height: 22px; }
+  #method { margin-right: 0; }
   textarea { font-size: 32px; }
+}
+/* The narrowest phones: the controls go under the logo. */
+@media (max-width: 389px) {
+  header { flex-wrap: wrap; }
+  h1 { flex-basis: 100%; }
+  #method { margin-right: auto; }
 }
 /* Above a phone's keyboard the two texts are all that is needed. --visible is set by the script. */
 body.typing #page { padding-top: 8px; }
@@ -65,31 +79,32 @@ body.typing #typed { max-height: calc(var(--visible) * 0.2); }
 <div id="page">
   <header>
     <h1><img src="wordmark.svg" alt="BeVietNam"></h1>
-    <a class="btn" data-variant="outline" data-size="sm" href="BeVietNam_VNI-Regular.ttf" download>TTF</a>
-    <a class="btn" data-variant="outline" data-size="sm" href="BeVietNam_VNI-Regular.woff2" download>WOFF2</a>
+    <div id="method" role="group" aria-label="Input method">
+      <button type="button" class="btn" data-variant="ghost" data-size="sm" value="vni">VNI</button>
+      <button type="button" class="btn" data-variant="ghost" data-size="sm" value="telex">Telex</button>
+    </div>
+    <a class="btn" data-variant="outline" data-size="sm" id="ttf" download>TTF</a>
+    <a class="btn" data-variant="outline" data-size="sm" id="woff2" download>WOFF2</a>
   </header>
   <main>
     <section id="type" aria-label="Try the font">
-      <div class="label"><label for="text">Type VNI here</label>
+      <div class="label"><label for="text" id="hint"></label>
         <button type="button" class="btn" data-variant="ghost" data-size="sm" id="clear">Clear</button></div>
-      <textarea id="text" lang="vi" rows="1" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">Xin chao2 tam5 biet65</textarea>
+      <textarea id="text" lang="vi" rows="1" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
       <div id="preview">
         <div class="label" id="typed-label">Keys typed</div>
         <div id="typed" lang="vi" role="region" aria-labelledby="typed-label" tabindex="0"></div>
       </div>
     </section>
     <div id="phrases" role="group" aria-label="Example phrases"></div>
-    <p id="keys">
-      <span><code>1</code>sắc</span><span><code>2</code>huyền</span><span><code>3</code>hỏi</span><span><code>4</code>ngã</span><span><code>5</code>nặng</span>
-      <span><code>6</code>â ê ô</span><span><code>7</code>ơ ư</span><span><code>8</code>ă</span><span><code>9</code>đ</span><span><code>0</code>no tone</span>
-    </p>
-    <p class="note">Type a key twice to keep the digit. Only the look changes: copy, search and forms get the keys you typed, not the marks.</p>
+    <p id="keys"></p>
+    <p class="note" id="note"></p>
   </main>
   <footer><a href="OFL.txt">Font: OFL 1.1</a> · <a href="LICENSE.md">Notices</a> · <a href="https://github.com/bettergui/BeVietnamPro">Be Vietnam Pro</a></footer>
 </div>
 
 <script>
-// Nothing here converts text: the VNI font does that, and the keys are copied unchanged below.
+// Nothing here converts text: the fonts do that, and the keys are copied unchanged below.
 const text = document.getElementById("text"), typed = document.getElementById("typed");
 
 function grow() {
@@ -112,23 +127,84 @@ function set(value) {
 }
 text.addEventListener("input", mirror);
 
-for (const keys of [
-  "Xin cha2o ta5m bie65t",
-  "Tie61ng Vie65t co1 da61u",
-  "D9a81k La81k, Ha2 No65i, D9a2 Na84ng",
-  "Truong72 D9ai5 ho5c",
-  "Phong2 A110, na8m 2026, file mp3",
-]) {
-  const chip = document.createElement("button");
-  chip.type = "button";
-  chip.className = "btn";
-  chip.dataset.variant = "outline";
-  chip.dataset.size = "sm";
-  chip.lang = "vi";
-  chip.textContent = keys;
-  chip.addEventListener("click", () => set(keys));
-  document.getElementById("phrases").append(chip);
+// Everything that differs between the input methods. The examples say the same in both.
+const METHODS = {
+  vni: {
+    name: "VNI",
+    note: "Type a key twice to keep the digit.",
+    keys: [["1", "sắc"], ["2", "huyền"], ["3", "hỏi"], ["4", "ngã"], ["5", "nặng"],
+      ["6", "â ê ô"], ["7", "ơ ư"], ["8", "ă"], ["9", "đ"], ["0", "no tone"]],
+    examples: [
+      "Xin chao2 tam5 biet65",
+      "Xin cha2o ta5m bie65t",
+      "Tie61ng Vie65t co1 da61u",
+      "D9a81k La81k, Ha2 No65i, D9a2 Na84ng",
+      "Truong72 D9ai5 ho5c",
+      "Phong2 A110, na8m 2026, file mp3",
+    ],
+  },
+  telex: {
+    name: "Telex",
+    note: "Type a key twice to keep the letter.",
+    keys: [["s", "sắc"], ["f", "huyền"], ["r", "hỏi"], ["x", "ngã"], ["j", "nặng"],
+      ["aa ee oo", "â ê ô"], ["ow uw", "ơ ư"], ["aw", "ă"], ["w", "ư"], ["dd", "đ"], ["z", "no tone"]],
+    examples: [
+      "Xin chaof tamj bieetj",
+      "Xin chafo tajm bieejt",
+      "Tieengs Vieetj cos daaus",
+      "DDawks Lawks, Haf Nooij, DDaf Nawngx",
+      "Truowngf DDaij hojc",
+      "Phongf A10, nawm 2026, file mp3",
+    ],
+  },
+};
+let method;
+
+// The first example is the text of a new page, the others are the chips. An example that is
+// still in the box turns into its counterpart; any other text is the user's and stays.
+function use(id) {
+  const example = method ? METHODS[method].examples.indexOf(text.value) : 0;
+  method = id;
+  const { name, note, keys, examples } = METHODS[id];
+  document.documentElement.dataset.method = id;
+  document.title = `BeVietNam ${name}: type Vietnamese with a font`;
+  document.getElementById("hint").textContent = `Type ${name} here`;
+  for (const format of ["ttf", "woff2"]) document.getElementById(format).href = `BeVietNam_${name}-Regular.${format}`;
+  for (const button of document.querySelectorAll("#method button"))
+    button.setAttribute("aria-pressed", button.value === id);
+  document.getElementById("keys").replaceChildren(...keys.map(([key, means]) => {
+    const item = document.createElement("span"), code = document.createElement("code");
+    code.textContent = key;
+    item.append(code, means);
+    return item;
+  }));
+  document.getElementById("note").textContent =
+    `${note} Only the look changes: copy, search and forms get the keys you typed, not the marks.`;
+  document.getElementById("phrases").replaceChildren(...examples.slice(1).map((phrase) => {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "btn";
+    chip.dataset.variant = "outline";
+    chip.dataset.size = "sm";
+    chip.lang = "vi";
+    chip.textContent = phrase;
+    chip.addEventListener("click", () => set(phrase));
+    return chip;
+  }));
+  set(example < 0 ? text.value : examples[example]);
+  document.fonts.ready.then(grow);  // the other font may still be loading
 }
+for (const button of document.querySelectorAll("#method button")) {
+  button.addEventListener("pointerdown", (event) => event.preventDefault());  // the keyboard stays open
+  button.addEventListener("click", () => {
+    use(button.value);
+    try { localStorage.setItem("method", method); } catch {}  // storage may be blocked
+  });
+}
+let saved;
+try { saved = localStorage.getItem("method"); } catch {}
+use(Object.hasOwn(METHODS, saved) ? saved : "vni");
+
 const clear = document.getElementById("clear");
 clear.addEventListener("pointerdown", (event) => event.preventDefault());  // the keyboard stays open
 clear.addEventListener("click", () => {
@@ -150,7 +226,6 @@ window.visualViewport.addEventListener("resize", fit);
 window.addEventListener("resize", grow);
 text.addEventListener("focus", fit);
 text.addEventListener("blur", fit);
-document.fonts.ready.then(grow);
 fit();
 </script>
 </html>
