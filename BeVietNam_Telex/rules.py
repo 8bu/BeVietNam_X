@@ -1,7 +1,8 @@
 """BeVietNam Telex: the letter keys.
 
 A letter is a key only where it can have an effect: a tone letter after a vowel, the
-second letter of "aa ee oo dd", and "w". A doubled key is an escape.
+second letter of "aa ee oo", a second "d" in a run that starts with "d", and "w". A
+doubled key is an escape; so is a third "d".
 
 - "w" folds the vowels before it (ă ơ ư). With none to fold, it is the letter "ư".
 - "ooo" before "c" or "ng" is the "oo" of "soóc" and "xoong".
@@ -16,7 +17,8 @@ FAMILY = "BeVietNam Telex"
 NAME = "BeVietNam_Telex-Regular"
 
 TONE_LETTERS = {"s": "1", "f": "2", "r": "3", "x": "4", "j": "5"}
-DOUBLED = {"a": "6", "e": "6", "o": "6", "d": "9"}  # letter -> modifier it is, typed twice
+VOWEL_PAIRS = {"a": "6", "e": "6", "o": "6"}  # letter -> modifier it is, typed twice
+DOUBLED = {**VOWEL_PAIRS, "d": "9"}
 LETTERS = "sfrxjzaeodw"
 
 
@@ -48,9 +50,9 @@ class Telex(Engine):
         self.classify(to_key, to_esc)
         self.double_o()
 
-        # "aa ee oo dd": the letter right before the key, past tone keys only.
+        # "aa ee oo": the letter right before the key, past tone keys only.
         tone_keys = cls(self.of(self.key, "sfrxjz"))
-        for letter, key in DOUBLED.items():
+        for letter, key in VOWEL_PAIRS.items():
             rules = []
             for escaped in (False, True):
                 name = f"fold{letter}{'e' if escaped else ''}"
@@ -61,6 +63,7 @@ class Telex(Engine):
                 tails = [f"sub {sources}' lookup {fold} {f'{tone_keys} ' * n}{marks}{after}" for n in range(GAP + 1)]
                 rules = tails + rules if escaped else rules + tails
             self.stage(f"double_{letter}", rules)
+        self.d_stage()
         doubled = "".join(both(c) for c in DOUBLED)
         self.stage("use_doubled", [f"sub {self.key[c]} by {self.used[c]}" for c in doubled])
         self.w_stages(use)
@@ -83,7 +86,7 @@ class Telex(Engine):
         rules = []
         # A tone right after "ooo" still counts, if the "oo" rime goes on.
         o_key, o_esc = cls(self.of(self.key, "o")), cls(self.of(self.esc, "o"))
-        for tail in self.oo_tails(tones):
+        for tail in self.oo_tails(cls(self.of(self.typed, "sfrxjzd"))):
             rules.append(f"sub {o_key} {o_esc} {tones}' lookup {to_key} {tail}")
         # Keys right after an escape are literal.
         rules.append(f"sub {cls(self.esc.values())} {cls(self.of(self.typed, 'sfrxjzw'))}' lookup {to_esc}")
@@ -95,15 +98,44 @@ class Telex(Engine):
         for c in "aeo":
             typed = cls(self.of(self.typed, c))
             rules += [f"sub {typed} {f'{tone_keys} ' * n}{typed}' lookup {to_key}" for n in range(GAP + 1)]
-        d = cls(self.of(self.typed, "d"))
-        rules.append(f"sub {d} {d}' lookup {to_key}")
+        # A later "d" in a run that starts with "d" is the key, a third one its escape.
+        d, d_key = cls(self.of(self.typed, "d")), cls(self.of(self.key, "d"))
+        d_glyphs = {g for stand_ins in (self.typed, self.key, self.esc) for g in self.of(stand_ins, "d")}
+        others = cls(g for g in run if g not in d_glyphs)
+        inside = cls([*run, *self.digits])
+        for n in range(GAP + 1):
+            gap = f"{others} " * n
+            rules.append(f"sub {d_key} {gap}{d}' lookup {to_esc}")
+            rules.append(f"ignore sub {inside} {d} {gap}{d}'")
+            rules.append(f"sub {d} {gap}{d}' lookup {to_key}")
         rules.append(f"sub {cls(self.of(self.typed, 'w'))}' lookup {to_key}")
         self.stage("classify", rules)
 
-    def oo_tails(self, tone: str, room: int = GAP) -> list[str]:
-        """What follows the "oo" of an "oo" rime: its coda, maybe after up to `room` tone keys."""
+    def d_stage(self) -> None:
+        """Fold the first "d" by the key "d" anywhere after it in the run."""
+        sources = cls(self.of(self.typed, "d"))
+        key, esc = cls(self.of(self.key, "d")), cls(self.of(self.esc, "d"))
+        fold, fold_escaped = (
+            self.single(
+                f"foldd{'e' if escaped else ''}",
+                {self.typed[c]: self.fold[c, "9", escaped] for c in both("d")},
+            )
+            for escaped in (False, True)
+        )
+        # The escape comes anywhere after the key.
+        rules = [
+            f"sub {sources}' lookup {fold_escaped} {before}{key} {after}{esc}"
+            for n, before in enumerate(self.gaps())
+            for after in self.gaps(0)
+            if after.count("[") + n <= GAP
+        ]
+        rules += [f"sub {sources}' lookup {fold} {gap}{key}" for gap in self.gaps()]
+        self.stage("double_d", rules)
+
+    def oo_tails(self, gap_key: str, room: int = GAP) -> list[str]:
+        """What follows the "oo" of an "oo" rime: its coda, maybe after up to `room` tone or "d" keys."""
         c, n, g = (cls(self.glyph(x) for x in both(letter)) for letter in "cng")
-        gap = lambda count: f"{tone} " * count
+        gap = lambda count: f"{gap_key} " * count
         return [f"{gap(a)}{c}" for a in range(room + 1)] + [
             f"{gap(a)}{n} {gap(b)}{g}" for a in range(room + 1) for b in range(room + 1 - a)
         ]
@@ -114,13 +146,13 @@ class Telex(Engine):
         letter = self.single("oo_letter", {self.esc[o]: self.typed[o] for o in "oO"})
         o_key, o_esc, o_typed = (cls(self.of(stand_ins, "o")) for stand_ins in (self.key, self.esc, self.typed))
         tone_key = cls(self.of(self.key, "sfrxjz"))
-        tone = cls([*self.of(self.key, "sfrxjz"), *self.of(self.esc, "sfrxjz")])
-        rules = [f"sub {o_key}' lookup {consume} {o_esc}' lookup {letter} {tail}" for tail in self.oo_tails(tone)]
+        coda_gap = cls([*self.of(self.key, "sfrxjzd"), *self.of(self.esc, "sfrxjzd")])
+        rules = [f"sub {o_key}' lookup {consume} {o_esc}' lookup {letter} {tail}" for tail in self.oo_tails(coda_gap)]
         # Tone keys before the third "o": it is a plain letter already.
         rules += [
             f"sub {o_key}' lookup {consume} {f'{tone_key} ' * between}{o_typed} {tail}"
             for between in range(1, GAP + 1)
-            for tail in self.oo_tails(tone, GAP - between)
+            for tail in self.oo_tails(coda_gap, GAP - between)
         ]
         self.stage("double_oo_rime", rules)
 

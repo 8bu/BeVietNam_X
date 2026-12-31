@@ -13,8 +13,8 @@ VOWELS = "aeiouyw"
 
 
 def _is_coda_of_oo(rest: str) -> bool:
-    """Does "c" or "ng" follow, maybe after tone letters?"""
-    letters = TONE_LETTERS + TONE_LETTERS.upper()
+    """Does "c" or "ng" follow, maybe after tone letters and "d"?"""
+    letters = TONE_LETTERS + TONE_LETTERS.upper() + "dD"
     after = rest.lstrip(letters)
     if after[:1].lower() == "n":
         return after[1:].lstrip(letters)[:1].lower() == "g"
@@ -36,6 +36,8 @@ def _classify(run: str) -> list[list[str]]:
             and [(k, t.lower()) for k, t in tokens[-2:]] == [("key", "o"), ("esc", "o")]
             and _is_coda_of_oo(run[i + 1 :])
         )
+        # The last "d" so far, in a run that starts with "d".
+        d = next((n for n in range(i - 1, -1, -1) if run[n] in "dD"), None) if run[0] in "dD" else None
         if after_oo:
             new = "key"
         elif kind == "esc" and c in TONE_LETTERS + "w" or kind in ("esc", "key") and c == last:
@@ -44,8 +46,8 @@ def _classify(run: str) -> list[list[str]]:
             new = "key" if any(t.lower() in VOWELS for _, t in tokens) else "letter"
         elif c in "aeo":
             new = "key" if before and before[-1][0] == "letter" and before[-1][1].lower() == c else "letter"
-        elif c == "d":
-            new = "key" if (kind, last) == ("letter", "d") else "letter"
+        elif c == "d" and d is not None:  # the second is the key, the third its escape
+            new = "key" if d == 0 else "esc" if tokens[d][0] == "key" else "letter"
         else:
             new = "key" if c == "w" else "letter"
         tokens.append([new, char])
@@ -116,17 +118,20 @@ def _parse(run: str) -> str:
             if char.lower() == "w":
                 slots.append(None)
         elif kind == "esc":
-            if previous == "key":
+            if char.lower() == "d":  # its key may be far back
+                escaped.add(next(n for n, (k, _) in enumerate(keys) if k.lower() == "d"))
+            elif previous == "key":
                 escaped.add(len(keys) - 1)
             literal[len(slots)] = literal.get(len(slots), "") + char
         previous = kind
 
-    # "aa ee oo dd", then each "w".
+    # "aa ee oo" and "d", then each "w".
     changed: dict[int, tuple[str, int]] = {}
     for number, (char, position) in enumerate(keys):
         c = char.lower()
         if c in "aeod":
-            changed[position - 1] = ({"a": "â", "e": "ê", "o": "ô", "d": "đ"}[c], number)
+            slot = 0 if c == "d" else position - 1  # "d" marks the first letter
+            changed[slot] = ({"a": "â", "e": "ê", "o": "ô", "d": "đ"}[c], number)
     lone = []
     for number, (char, position) in enumerate(keys):
         if char.lower() == "w":

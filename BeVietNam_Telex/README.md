@@ -14,6 +14,8 @@ Be Vietnam Pro that renders Telex typing as Vietnamese: `Xin chaof tamj bieetj` 
 
 - `ooo` before `c` or `ng` is `oo`: `xooong` is `xoong`, `sooocs` is `soóc`. Tone keys and `z` may
   stand between the `o` keys (`soosoc` is `soóc`, `xoofong` is `xoòng`).
+- A second `d` anywhere later in a word that starts with `d` makes đ: `ditdj` is `địt`, `dangd`
+  is `đang`. A third `d` takes it back: `dadd` is `dad`.
 - `aaa`, `ass`, `ddd`: the doubled key hides once and shows once. Keys right after it show too
   (`asss` is `ass`). A doubled tone key is a letter, so `catff` is `catf`.
 - `ww` with no vowel to mark is a plain `w`; `www` stays as typed, as does `ww` in a word with a
@@ -37,10 +39,11 @@ Set such text in an ordinary font, or double the key.
 | door | dổ | six | sĩ | mix | mĩ |
 | box | bõ | tax | tã | test | tét |
 | best | bét | rest | rét | there | thể |
-| these | thế | | | | |
+| these | thế | did | đi | dad | đa |
+| dud | đu | | | | |
 
 A doubled letter also loses one: `pass` shows `pas`, `miss` `mis`, `less` `les`, `boss` `bos`,
-`kiss` `kis`.
+`kiss` `kis`. So does a third `d`: `daddy` shows `dady`.
 
 In a word with two keys, doubling one is not enough: `wass` shows `ưas`, and `wwass` shows `wass`,
 not `was`. Set such words in an ordinary font.

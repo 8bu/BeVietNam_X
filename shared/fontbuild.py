@@ -439,7 +439,12 @@ class Engine:
             pending[name] = self.done(real_char)
         finish = self.single("finish", pending)
         done = [self.start_ok, self.lead_ok, self.gone_ok, *self.ok.values()]
-        self.stage("propagate", [f"sub {cls(done)} {cls(pending)}' lookup {finish}"])
+        # A key may follow literal ones: Telex "d" reaches back past them.
+        literal = cls(self.esc.values())
+        self.stage(
+            "propagate",
+            [f"sub {cls(done)} {f'{literal} ' * n}{cls(pending)}' lookup {finish}" for n in range(GAP + 1)],
+        )
         self.stage("cleanup", [f"sub {a} by {b}" for a, b in self.cleanup.items()])
         self.ligate_stages()
 

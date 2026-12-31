@@ -19,12 +19,16 @@ The second package. The decisions of the VNI spec apply (valid Vietnamese syllab
 | `aw` | ă |
 | `ow uw` | ơ ư (`uow` gives ươ, as `uo7` does in VNI) |
 | `w` alone | ư, when the syllable is then valid (`nhw` is `như`) |
-| `dd` | đ |
+| `d` … `d` | đ |
 
 - A tone key may stand anywhere after the first vowel letter: `chaof` = `chafo`, `bieetj` = `bieejt`.
 - `w` may stand after its vowel or at the end of the syllable (`trawng`, `trangw`).
-- `aa ee oo dd` must be adjacent (tone keys between them are allowed).
+- `aa ee oo` must be adjacent (tone keys between them are allowed).
+- In a syllable that starts with `d`, a second `d` anywhere later makes đ, in any order with the other
+  keys: `ditdj` = `ditjd` = `ddijt` = `địt`, `dangd` = `đang` (as `d9` in VNI). The syllable and coda
+  rules still apply. A `d` in any other word is a letter.
 - A doubled key is an escape: the first hides, the second shows (`ass` renders `as`, `aaa` renders `aa`, `ddd` renders `dd`, `ww` renders `w`).
+- A third `d` is an escape wherever it stands: `dadd` renders `dad`.
 - The keys right after an escape are literal (`asss` renders `ass`). `ww` with no vowel to mark renders `w`; `www` stays `www`.
 - `ooo` before `c` or `ng` is the `oo` of `xoong` and `soóc`; tone keys may stand between the `o` keys.
 - A letter that is a tone key stays a normal letter when it is not after a vowel (`xa`, `ra`, `sau`).

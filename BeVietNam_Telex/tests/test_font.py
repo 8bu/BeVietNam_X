@@ -1,4 +1,5 @@
 import random
+import re
 
 import pytest
 
@@ -34,7 +35,9 @@ def test_english_words(shaper):
 def modifier_choices(word):
     """Each way to type the letters of a toneless word: [(letters, [(key, first, last or None)])]."""
     plain = word.translate(PLAIN)
-    doubled = [(plain[i], i + 1, i + 1) for i, c in enumerate(word) if c in "âêôđ"]
+    doubled = [(plain[i], i + 1, i + 1) for i, c in enumerate(word) if c in "âêô"]
+    if word.startswith("đ"):  # the second "d" may stand anywhere later
+        doubled.append(("d", 1, None))
     oo = word.find("oo")
     if oo >= 0:  # "ooo"
         doubled.append(("o", oo + 1, oo + 1))
@@ -77,6 +80,9 @@ def typings(plain, keys):
             continue
         if "ww" in typed:
             continue
+        # "aa ee oo" stay adjacent: a "d" between them splits the pair.
+        if re.search(r"([aeo])[sfrxjz]*d[sfrxjz]*\1", typed):
+            continue
         if typed not in seen:
             seen.add(typed)
             yield typed
@@ -115,7 +121,7 @@ def test_random_text_matches_reference(shaper, seed):
         if random.random() < 0.3:
             chars.insert(random.randrange(len(chars) + 1), random.choice("abcdeghinoquwy"))
         for _ in range(random.choice((1, 1, 2, 2, 3, 4))):
-            key = random.choice("sfrxjzwwwaaeeood")
+            key = random.choice("sfrxjzwwwaaeeoodd")
             at = random.randrange(len(chars) + 1) if random.random() < 0.7 else len(chars)
             chars[at:at] = key * random.choice((1,) * 10 + (2, 2, 3))
         word = "".join(chars)
