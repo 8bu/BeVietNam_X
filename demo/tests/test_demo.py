@@ -5,7 +5,8 @@ import http.server
 import threading
 
 import pytest
-from conftest import ENGINES
+
+from shared.testing import ENGINES
 
 PLAIN = '"Be Vietnam Pro Plain", sans-serif'
 

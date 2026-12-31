@@ -1,6 +1,6 @@
-# BeVietNam_IM: spec
+# BeVietNam VNI: spec
 
-Source: [BRIEF.md](BRIEF.md). Order of work: **VNI first**, Telex second. This document covers VNI.
+Source: [BRIEF.md](../BRIEF.md). Order of work: **VNI first**, Telex second. This document covers VNI.
 
 ## Decisions
 
@@ -32,7 +32,7 @@ Source: [BRIEF.md](BRIEF.md). Order of work: **VNI first**, Telex second. This d
 
 ## Build
 
-- Base: `BeVietnamPro-Regular.ttf` from `bettergui/BeVietnamPro`, vendored with the upstream commit recorded. Keep the copyright notice and OFL 1.1.
+- Base: `BeVietnamPro-Regular.ttf` from `bettergui/BeVietnamPro`, vendored in `shared/vendor/` with the upstream commit recorded. Keep the copyright notice and OFL 1.1.
 - Python with `uv`, `fontTools`, `uharfbuzz`, `pytest`, `pytest-xdist`.
 - Put the rules in `ccmp` for `DFLT` and `latn`, so that they stay active with letter spacing and with `liga`/`calt` off.
 - Keep the upstream GSUB and GPOS behaviour and kerning for text that does not convert.

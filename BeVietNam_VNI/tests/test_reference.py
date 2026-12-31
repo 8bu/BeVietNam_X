@@ -1,8 +1,8 @@
 import pytest
-from cases import CONVERTED, ESCAPED, LITERAL
 
-from syllables import SYLLABLES
-from vni import vni
+from BeVietNam_VNI.tests.cases import CONVERTED, ESCAPED, LITERAL
+from BeVietNam_VNI.vni import vni
+from shared.syllables import SYLLABLES
 
 
 def test_each_spelling_is_one_syllable():

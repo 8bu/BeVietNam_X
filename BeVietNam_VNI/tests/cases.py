@@ -64,3 +64,21 @@ LITERAL = [
     "café1 naïve2 über3 à1 đa6 ê1 ß1a a1é",
     "Tiếng Việt đã có dấu sẵn, không đổi: năm 2025, phòng 302.",
 ]
+
+LIVE = BRIEF[:2] + [("d9ang a11 A110", "đang a1 A10")]
+
+BOUNDARIES = [
+    ("a1中", "á中"),
+    ("a1²b", "á²b"),
+    ("中a1_b", "中á_b"),
+    ("cafe\u0301a1", "cafe\u0301a1"),
+    ("a1\u0301", "a1\u0301"),
+    ("b\u0301a1", "b\u0301a1"),
+]
+
+UNCONVERTED = [
+    "AVATAR Toyota WAVE To. Yo, fi fl ff ffi 1/2 2024 11:00 (A) -> <=",
+    "Tiếng Việt đã có dấu sẵn: phở, bún chả, Đà Nẵng.",
+    "To1y AV9 Ta0o a1122b mp3 T0 V8 P2P biet2 A11000000000B",  # runs with keys that stay literal
+    "b\u0301a1 x\u0302 To\u03231",  # combining marks
+]

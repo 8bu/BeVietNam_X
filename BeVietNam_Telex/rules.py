@@ -1,0 +1,165 @@
+"""BeVietNam Telex: the letter keys.
+
+A letter is a key only where it can have an effect: a tone letter after a vowel, the
+second letter of "aa ee oo dd", and "w". A doubled key is an escape.
+
+- "w" folds the vowels before it (ă ơ ư). With none to fold, it is the letter "ư".
+- "ooo" before "c" or "ng" is the "oo" of "soóc" and "xoong".
+- "ww" with nothing to fold is an ordinary "w".
+"""
+
+from pathlib import Path
+
+from shared.fontbuild import GAP, Engine, build_font, cls, one
+
+FAMILY = "BeVietNam Telex"
+NAME = "BeVietNam_Telex-Regular"
+
+TONE_LETTERS = {"s": "1", "f": "2", "r": "3", "x": "4", "j": "5"}
+DOUBLED = {"a": "6", "e": "6", "o": "6", "d": "9"}  # letter -> modifier it is, typed twice
+LETTERS = "sfrxjzaeodw"
+
+
+def both(chars: str) -> str:
+    return chars + chars.upper()
+
+
+class Telex(Engine):
+    KEYS = both(LETTERS)
+    TONES = {c: TONE_LETTERS[c.lower()] for c in both("sfrxj")}
+    ZERO = both("z")
+
+    def __init__(self, font):
+        super().__init__(font)
+        for w in "wW":
+            self.horned[w] = self.new(f"{self.glyph(w)}.u", self.glyph(w))
+        # "ww" with nothing to fold: a letter that no syllable holds.
+        self.plain_w = {w: self.new(f"{self.glyph(w)}.lit", self.glyph(w)) for w in "wW"}
+        self.text += [*self.horned.values(), *self.plain_w.values()]
+
+    def of(self, stand_ins: dict[str, str], letters: str) -> list[str]:
+        """The stand-ins of some keys, both cases."""
+        return [stand_ins[c] for c in both(letters)]
+
+    def front(self) -> str:
+        to_key = self.single("to_key", {self.typed[c]: self.key[c] for c in self.KEYS})
+        to_esc = self.single("to_esc", {self.typed[c]: self.esc[c] for c in self.KEYS})
+        use = self.single("use", {self.key[c]: self.used[c] for c in self.KEYS})
+        self.classify(to_key, to_esc)
+        self.double_o()
+
+        # "aa ee oo dd": the letter right before the key, past tone keys only.
+        tone_keys = cls(self.of(self.key, "sfrxjz"))
+        for letter, key in DOUBLED.items():
+            rules = []
+            for escaped in (False, True):
+                name = f"fold{letter}{'e' if escaped else ''}"
+                fold = self.single(name, {self.glyph(c): self.fold[c, key, escaped] for c in both(letter)})
+                sources = cls(self.glyph(c) for c in both(letter))
+                marks = cls(self.of(self.key, letter))
+                after = f" {cls(self.of(self.esc, letter))}" if escaped else ""
+                tails = [f"sub {sources}' lookup {fold} {f'{tone_keys} ' * n}{marks}{after}" for n in range(GAP + 1)]
+                rules = tails + rules if escaped else rules + tails
+            self.stage(f"double_{letter}", rules)
+        doubled = "".join(both(c) for c in DOUBLED)
+        self.stage("use_doubled", [f"sub {self.key[c]} by {self.used[c]}" for c in doubled])
+        self.w_stages(use)
+        # An escaped "z" hides even with no tone to remove.
+        self.stage(
+            "escaped_zero",
+            [f"sub {self.key[z]}' {cls(self.of(self.esc, 'z'))} by {self.used[z]}" for z in self.ZERO],
+        )
+        return use
+
+    def classify(self, to_key: str, to_esc: str) -> None:
+        """One pass from left to right: each rule sees what the letters before it became."""
+        run = [*self.text, *self.key.values(), *self.esc.values()]
+        any_of = cls(run)
+        tones = cls(self.of(self.typed, "sfrxjz"))
+        tone_keys = cls(self.of(self.key, "sfrxjz"))
+        vowels = cls(
+            [*(self.glyph(c) for c in both("aeiouyw")), *self.of(self.key, "aeow"), *self.of(self.esc, "aeow")]
+        )
+        rules = []
+        # A tone right after "ooo" still counts, if the "oo" rime goes on.
+        o_key, o_esc = cls(self.of(self.key, "o")), cls(self.of(self.esc, "o"))
+        for tail in self.oo_tails(tones):
+            rules.append(f"sub {o_key} {o_esc} {tones}' lookup {to_key} {tail}")
+        # Keys right after an escape are literal.
+        rules.append(f"sub {cls(self.esc.values())} {cls(self.of(self.typed, 'sfrxjzw'))}' lookup {to_esc}")
+        for c in LETTERS:
+            typed, key, esc = (cls(self.of(stand_ins, c)) for stand_ins in (self.typed, self.key, self.esc))
+            rules.append(f"sub {esc} {typed}' lookup {to_esc}")
+            rules.append(f"sub {key} {typed}' lookup {to_esc}")
+        rules += [f"sub {vowels} {f'{any_of} ' * n}{tones}' lookup {to_key}" for n in range(GAP + 1)]
+        for c in "aeo":
+            typed = cls(self.of(self.typed, c))
+            rules += [f"sub {typed} {f'{tone_keys} ' * n}{typed}' lookup {to_key}" for n in range(GAP + 1)]
+        d = cls(self.of(self.typed, "d"))
+        rules.append(f"sub {d} {d}' lookup {to_key}")
+        rules.append(f"sub {cls(self.of(self.typed, 'w'))}' lookup {to_key}")
+        self.stage("classify", rules)
+
+    def oo_tails(self, tone: str) -> list[str]:
+        """What follows the "oo" of an "oo" rime: its coda, maybe after tone keys, `tone`."""
+        c, n, g = (cls(self.glyph(x) for x in both(letter)) for letter in "cng")
+        gaps = ["", f"{tone} ", f"{tone} {tone} "]
+        return [f"{a}{c}" for a in gaps] + [f"{a}{n} {b}{g}" for a in gaps for b in gaps]
+
+    def double_o(self) -> None:
+        """In "ooo" + coda the second "o" is consumed and the third is a letter."""
+        consume = self.single("oo_use", {self.key[o]: self.used[o] for o in "oO"})
+        letter = self.single("oo_letter", {self.esc[o]: self.typed[o] for o in "oO"})
+        o_key, o_esc = cls(self.of(self.key, "o")), cls(self.of(self.esc, "o"))
+        tone = cls([*self.of(self.key, "sfrxjz"), *self.of(self.esc, "sfrxjz")])
+        self.stage(
+            "double_oo_rime",
+            [f"sub {o_key}' lookup {consume} {o_esc}' lookup {letter} {tail}" for tail in self.oo_tails(tone)],
+        )
+
+    def w_stages(self, use: str) -> None:
+        marks = ["w", "W"]
+        pressed = cls([*self.key.values(), *self.used.values(), *self.esc.values()])
+        presses = [f"{pressed} " * n for n in range(GAP + 1)]
+        u = cls(self.variants("u"))
+        q = cls(self.glyph(c) for c in both("q"))
+        # "a" after "u" is left alone, as in "ưa"; not in "quă".
+        breve = self.fold_rules("8", both("a"), marks)
+        q_first = []
+        for escaped in (False, True):
+            name = f"fold8{'e' if escaped else ''}_a"
+            after = f" {cls(self.of(self.esc, 'w'))}" if escaped else ""
+            sources = cls(self.glyph(c) for c in both("a"))
+            keys = cls([*self.of(self.key, "w"), *self.of(self.used, "w")])
+            q_first += [
+                f"sub {q} {a}{u} {b}{sources}' lookup {name} {gap}{keys}{after}"
+                for a in presses[:3]
+                for b in presses[:3]
+                for gap in self.gaps()
+            ]
+        q_first.sort(key=lambda rule: not rule.endswith(cls(self.of(self.esc, "w"))))
+        ignore_ua = [f"ignore sub {u} {p}{cls(self.glyph(c) for c in both('a'))}'" for p in presses]
+        self.stage("breve", q_first + ignore_ua + breve)
+
+        # "o" before "a" is left alone, as in "oă"; so is the "u" of "qu", "uu" and "ou".
+        a_after = cls(self.variants("a"))
+        o = cls(self.glyph(c) for c in both("o"))
+        u_typed = cls(self.glyph(c) for c in both("u"))
+        ignores = [f"ignore sub {o}' {p}{a_after}" for p in presses]
+        ignores += [f"ignore sub {cls(self.variants('quo'))} {p}{u_typed}'" for p in presses]
+        self.stage("horn", ignores + self.fold_rules("7", both("ou"), marks))
+
+        folded = [g for (_, k, _), g in self.fold.items() if k in "78"]
+        self.use_stage("use_w", use, folded, marks)
+
+        # What is left of "w": "ww" is an ordinary "w", and a lone one is "ư".
+        w_key, w_esc = cls(self.of(self.key, "w")), cls(self.of(self.esc, "w"))
+        rules = [f"ignore sub {w_key}' {w_esc} {w_esc}"]
+        rules += [f"sub {self.key[k]}' {self.esc[e]}' by {self.plain_w[e]}" for k in marks for e in marks]
+        self.stage("plain_w", rules)
+        lone = self.single("horned", {self.key[w]: self.horned[w] for w in marks})
+        self.stage("lone_w", [f"ignore sub {w_key}' {w_esc}", f"sub {w_key}' lookup {lone}"])
+
+
+def build(out: Path) -> Path:
+    return build_font(Telex, FAMILY, NAME, out)

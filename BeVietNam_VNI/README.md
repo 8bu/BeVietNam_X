@@ -1,45 +1,17 @@
-# BeVietNam_IM.tff: VNI
+# BeVietNam VNI
 
 Be Vietnam Pro that renders VNI typing as Vietnamese: `Xin chao2 tam5 biet65` shows as
 `Xin chào tạm biệt`. The conversion is in OpenType shaping only. Only unaccented ASCII letters
 convert: `Viê5t` stays as typed. See [SPEC.md](SPEC.md).
 
-## Build
-
-```sh
-uv sync
-uv run python build.py   # dist/BeVietNam_VNI-Regular.ttf and .woff2, plus the demo page
-```
-
-## Demo
-
-`dist/` is a static site. To open it from an iPhone or another computer on the same network:
-
-```sh
-python3 -m http.server 8000 --bind 0.0.0.0 -d dist
-ipconfig getifaddr en0   # macOS: the address; open http://<address>:8000/
-```
-
-It runs until you press Ctrl-C.
-
-## Test
-
-```sh
-uv run playwright install chromium webkit firefox   # once
-uv run pytest -n 4
-```
-
-## Files
+Build, demo and tests are at the [root](../README.md). Font: `dist/BeVietNam_VNI-Regular.ttf`
+and `.woff2`.
 
 | File | Content |
 | :--- | :--- |
-| `syllables.py` | Valid onset and rime pairs, used by the two files below |
+| `rules.py` | The VNI keys, on top of `shared/fontbuild.py` |
 | `vni.py` | Reference `vni(text)`: what a text must render as |
-| `build.py` | Adds the GSUB rules to the vendored base font |
-| `demo/index.html` | The demo page; the build copies it, the logos and the styles into `dist/` |
-| `demo/logo/` | Wordmark and favicon, drawn by `demo/make_logo.py` from the Bold in `demo/vendor/logo-font/` |
-| `demo/vendor/basecoat/` | Page styles, written by `scripts/vendor-ui.sh` (needs Node) |
-| `tests/` | Reference, HarfBuzz, browser and demo tests |
+| `tests/` | Reference, HarfBuzz and browser tests |
 
 ## Rules beyond the spec
 

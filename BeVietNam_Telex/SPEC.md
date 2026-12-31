@@ -25,6 +25,8 @@ The second package. The decisions of the VNI spec apply (valid Vietnamese syllab
 - `w` may stand after its vowel or at the end of the syllable (`trawng`, `trangw`).
 - `aa ee oo dd` must be adjacent (tone keys between them are allowed).
 - A doubled key is an escape: the first hides, the second shows (`ass` renders `as`, `aaa` renders `aa`, `ddd` renders `dd`, `ww` renders `w`).
+- The keys right after an escape are literal (`asss` renders `ass`). `ww` with no vowel to mark renders `w`; `www` stays `www`.
+- `ooo` before `c` or `ng` is the `oo` of `xoong` and `soóc`.
 - A letter that is a tone key stays a normal letter when it is not after a vowel (`xa`, `ra`, `sau`).
 - Accepted limit: some English words are also valid input (`is` renders `í`, `was` renders `ứa`). List the common ones in the README.
 

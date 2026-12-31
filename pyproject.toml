@@ -1,5 +1,5 @@
 [project]
-name = "bevietnam-im"
+name = "bevietnam-x"
 version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = ["brotli", "fonttools"]
@@ -8,5 +8,5 @@ dependencies = ["brotli", "fonttools"]
 dev = ["playwright", "pytest", "pytest-xdist", "uharfbuzz"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["BeVietNam_VNI/tests", "BeVietNam_Telex/tests", "demo/tests"]
 pythonpath = ["."]
