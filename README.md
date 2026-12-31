@@ -29,6 +29,10 @@ ipconfig getifaddr en0   # macOS: the address; open http://<address>:8000/
 
 It runs until you press Ctrl-C.
 
+The page offers the selected font as TTF and WOFF2, and the CSS that uses it. That CSS points at
+jsDelivr when the repository has a `dist-v<version>` tag, and at the file beside it otherwise.
+PostHog counts use on `8bu.dev` only, and never gets the typed text.
+
 ## Test
 
 ```sh
@@ -49,3 +53,7 @@ uv run pytest -n 4
 | `demo/` | The demo page and its test. The build copies the page, the logos and the styles into `dist/` |
 | `demo/logo/` | Wordmark and favicon, drawn by `demo/make_logo.py` from the Bold in `demo/vendor/logo-font/` |
 | `demo/vendor/basecoat/` | Page styles, written by `scripts/vendor-ui.sh` (needs Node) |
+
+## Licence
+
+Code: [MIT](LICENSE). Fonts: [SIL OFL 1.1](OFL.txt).

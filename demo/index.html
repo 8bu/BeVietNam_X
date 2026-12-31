@@ -3,7 +3,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BeVietNam VNI: type Vietnamese with a font</title>
+<meta name="description" content="Type Vietnamese by changing the font: BeVietNam VNI and BeVietNam Telex show VNI or Telex keys as accented Vietnamese, with no input method to install.">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" type="image/svg+xml" href="mark.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="basecoat.css">
 <style>
 @font-face { font-family: "BeVietNam VNI"; font-display: block;
@@ -43,8 +46,15 @@ textarea { flex: none; display: block; resize: none; border: 0; outline: 0; min-
 textarea:focus-visible { outline: 0; }
 #preview { display: flex; flex-direction: column; border-top: 1px solid var(--border); }
 #preview .label { flex: none; }
-#typed { max-height: 120px; padding: 0 16px 10px; color: var(--muted-foreground); font: 14px/1.6 var(--plain); }
+#get { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+#family { margin-right: auto; padding-left: 4px; color: var(--muted-foreground); font-size: 12px; }
+#get .btn { gap: 4px; }
+svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round;
+  stroke-linejoin: round; }
+#github { gap: 6px; }
+#github svg { fill: currentColor; stroke: none; }
 
+#typed { max-height: 120px; padding: 0 16px 10px; color: var(--muted-foreground); font: 14px/1.6 var(--plain); }
 #phrases { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 40px; }
 #phrases button { height: 34px; border-radius: 999px; font: 14px/1.6 var(--im); }
 
@@ -61,11 +71,13 @@ footer a { color: inherit; }
   #method { margin-right: 0; }
   textarea { font-size: 32px; }
 }
-/* The narrowest phones: the controls go under the logo. */
-@media (max-width: 389px) {
+/* Phones: the switch takes a row of its own, and GitHub is its mark. */
+@media (max-width: 480px) {
   header { flex-wrap: wrap; }
-  h1 { flex-basis: 100%; }
-  #method { margin-right: auto; }
+  #method { order: 1; flex: 1 0 100%; }
+  #method button { flex: 1; }
+  #github { width: 32px; padding: 0; }
+  #github span { display: none; }
 }
 /* Above a phone's keyboard the two texts are all that is needed. --visible is set by the script. */
 body.typing #page { padding-top: 8px; }
@@ -83,8 +95,10 @@ body.typing #typed { max-height: calc(var(--visible) * 0.2); }
       <button type="button" class="btn" data-variant="ghost" data-size="sm" value="vni">VNI</button>
       <button type="button" class="btn" data-variant="ghost" data-size="sm" value="telex">Telex</button>
     </div>
-    <a class="btn" data-variant="outline" data-size="sm" id="ttf" download>TTF</a>
-    <a class="btn" data-variant="outline" data-size="sm" id="woff2" download>WOFF2</a>
+    <a class="btn" data-variant="outline" data-size="sm" id="github" href="https://github.com/8bu/BeVietNam_X" target="_blank" rel="noopener" aria-label="BeVietNam_X on GitHub">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.580 0 0 3.580 0 8c0 3.540 2.290 6.530 5.470 7.590.400.070.550-.170.550-.380 0-.190-.010-.820-.010-1.490-2.010.370-2.530-.490-2.690-.940-.090-.230-.480-.940-.820-1.130-.280-.150-.680-.520-.010-.530.630-.010 1.080.580 1.230.820.720 1.210 1.870.870 2.330.660.070-.520.280-.870.510-1.070-1.780-.200-3.640-.890-3.640-3.950 0-.870.310-1.590.820-2.150-.080-.200-.360-1.020.080-2.120 0 0 .670-.210 2.200.820.640-.180 1.320-.270 2-.270s1.360.090 2 .270c1.530-1.040 2.200-.820 2.200-.820.440 1.100.160 1.920.080 2.120.510.560.820 1.270.820 2.150 0 3.070-1.870 3.750-3.650 3.950.290.250.540.730.540 1.480 0 1.070-.010 1.930-.010 2.200 0 .210.150.460.550.380A8.010 8.010 0 0 0 16 8c0-4.420-3.580-8-8-8z"/></svg><span>GitHub</span>
+    </a>
+    <a class="btn" data-size="sm" id="credit" href="https://8bu.dev" target="_blank" rel="noopener">by 8bu.dev</a>
   </header>
   <main>
     <section id="type" aria-label="Try the font">
@@ -96,12 +110,40 @@ body.typing #typed { max-height: calc(var(--visible) * 0.2); }
         <div id="typed" lang="vi" role="region" aria-labelledby="typed-label" tabindex="0"></div>
       </div>
     </section>
+    <div id="get" role="group" aria-label="Get the font">
+      <span id="family"></span>
+      <a class="btn" data-variant="outline" data-size="sm" id="ttf" download><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.500v7.500M4.500 7 8 10.500 11.500 7M3 13.500h10"/></svg>TTF</a>
+      <a class="btn" data-variant="outline" data-size="sm" id="woff2" download><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.500v7.500M4.500 7 8 10.500 11.500 7M3 13.500h10"/></svg>WOFF2</a>
+      <button type="button" class="btn" data-variant="outline" data-size="sm" id="css" aria-label="Copy CSS"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.500 5.500h8v8h-8zM10.500 5.500v-3h-8v8h3"/></svg><span>CSS</span></button>
+    </div>
     <div id="phrases" role="group" aria-label="Example phrases"></div>
     <p id="keys"></p>
     <p class="note" id="note"></p>
   </main>
-  <footer><a href="OFL.txt">Font: OFL 1.1</a> · <a href="LICENSE.md">Notices</a> · <a href="https://github.com/bettergui/BeVietnamPro">Be Vietnam Pro</a></footer>
+  <footer><a href="MIT.txt">Code: MIT</a> · <a href="OFL.txt">Fonts: OFL 1.1</a> · <a href="LICENSE.md">Notices</a> · <a href="https://github.com/bettergui/BeVietnamPro">Be Vietnam Pro</a></footer>
 </div>
+
+<script>
+// PostHog counts the use of the deployed demo, and of no copy of it. It gets events and the
+// input method, never the typed text. The loader is PostHog's own snippet.
+if (location.hostname === "8bu.dev") {
+  !function(t,e){var o,n,p,r;e.__SV||(window.posthog && window.posthog.__loaded)||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}p||((p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",p.onerror=function(){p=null},(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r));var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="gu mu yu bu ku init Vu Gu zu Uu Ku el Wu Yu ju rh oh ah uh hh dh capture getExtension Zu fu gh calculateEventProperties ph register register_once register_for_session unregister unregister_for_session Hu mh getFeatureFlag getFeatureFlagPayload getFeatureFlagResult getAllFeatureFlags isFeatureEnabled reloadFeatureFlags updateFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSurveysLoaded onSessionId getSurveys getActiveMatchingSurveys onActiveMatchingSurveysChanged renderSurvey displaySurvey cancelPendingSurvey canRenderSurvey canRenderSurveyAsync wh identify setPersonProperties unsetPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset kh shutdown setIdentity clearIdentity get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException addExceptionStep captureLog startExceptionAutocapture stopExceptionAutocapture loadToolbar get_property getSessionProperty yh ih createPersonProfile setInternalOrTestUser bh Su xu opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing get_explicit_consent_status is_capturing clear_opt_in_out_capturing th debug il Os getPageViewId captureTraceFeedback captureTraceMetric Du".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+  posthog.init("phc_C6MbA9s6dxLRa4JdA2o8DG7srK5bRLabWchwp4xdXdfK", {
+    api_host: "https://us.i.posthog.com",
+    autocapture: false,
+    capture_pageview: false,  // sent below, once the input method is known
+    capture_pageleave: false,
+    capture_dead_clicks: false,
+    capture_heatmaps: false,
+    capture_exceptions: false,
+    capture_performance: false,
+    disable_session_recording: true,
+    disable_surveys: true,
+    person_profiles: "identified_only",
+    before_send: event => event && { ...event, properties: { ...event.properties, site: "BeVietNam_X" } },
+  });
+}
+</script>
 
 <script>
 // Nothing here converts text: the fonts do that, and the keys are copied unchanged below.
@@ -159,6 +201,8 @@ const METHODS = {
   },
 };
 let method;
+// `window.posthog` exists only on the deployed page. No event carries what is in the box.
+const track = (event) => window.posthog?.capture(event, { method });
 
 // The first example is the text of a new page, the others are the chips. An example that is
 // still in the box turns into its counterpart; any other text is the user's and stays.
@@ -188,11 +232,15 @@ function use(id) {
     chip.dataset.size = "sm";
     chip.lang = "vi";
     chip.textContent = phrase;
-    chip.addEventListener("click", () => set(phrase));
+    chip.addEventListener("click", () => {
+      set(phrase);
+      track("pick_example");
+    });
     return chip;
   }));
   set(example < 0 ? text.value : examples[example]);
   document.fonts.ready.then(grow);  // the other font may still be loading
+  document.getElementById("family").textContent = `BeVietNam ${name}`;
 }
 for (const button of document.querySelectorAll("#method button")) {
   button.addEventListener("pointerdown", (event) => event.preventDefault());  // the keyboard stays open
@@ -204,6 +252,38 @@ for (const button of document.querySelectorAll("#method button")) {
 let saved;
 try { saved = localStorage.getItem("method"); } catch {}
 use(Object.hasOwn(METHODS, saved) ? saved : "vni");
+track("$pageview");
+
+// The URL of the published fonts, filled in by build.py; none while this checkout's are not published.
+const CDN = /*cdn*/;
+// The style that puts the selected font on a page.
+function css() {
+  const { name, examples } = METHODS[method], family = `BeVietNam ${name}`, type = `bevietnam-${method}`;
+  return `/* <p class="${type}">${examples[0]}</p> */
+@font-face { font-family: "${family}"; src: url("${CDN}BeVietNam_${name}-Regular.woff2") format("woff2"); font-display: block; }
+.${type} { font-family: "${family}", sans-serif; }
+`;
+}
+const copy = document.getElementById("css");
+copy.addEventListener("click", async () => {
+  const style = css();
+  // navigator.clipboard exists only on HTTPS and localhost, not on a LAN address.
+  let copied = true;
+  if (navigator.clipboard) {
+    await navigator.clipboard.writeText(style);
+  } else {
+    const holder = document.body.appendChild(document.createElement("textarea"));
+    holder.value = style;
+    holder.select();
+    copied = document.execCommand("copy");
+    holder.remove();
+  }
+  if (copied) track("copy_css");
+  copy.querySelector("span").textContent = copied ? "Copied" : "Failed";
+  setTimeout(() => copy.querySelector("span").textContent = "CSS", 1500);
+});
+for (const format of ["ttf", "woff2"])
+  document.getElementById(format).addEventListener("click", () => track("download_font"));
 
 const clear = document.getElementById("clear");
 clear.addEventListener("pointerdown", (event) => event.preventDefault());  // the keyboard stays open

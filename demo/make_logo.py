@@ -1,6 +1,6 @@
 """Draw the logo of the demo page, as paths, from Be Vietnam Pro Bold.
 
-A plain wordmark for the header and the letter "â" on a square for the favicon.
+A plain wordmark for the header and the letter "â" on a square for the favicon, also as PNG.
 Run `uv run python demo/make_logo.py`.
 """
 
@@ -10,6 +10,7 @@ from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
+from playwright.sync_api import sync_playwright
 
 HERE = Path(__file__).parent
 BASE = HERE / "vendor" / "logo-font" / "BeVietnamPro-Bold.ttf"
@@ -58,10 +59,26 @@ def mark() -> str:
     )
 
 
+def rasterise(markup: str) -> None:
+    """The mark as the PNG icons; iOS rounds the corners of its own icon, so that one is square."""
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        page = browser.new_page()
+        for file, size, source in (
+            ("favicon-32.png", 32, markup),
+            ("apple-touch-icon.png", 180, markup.replace(' rx="12"', "")),
+        ):
+            page.set_viewport_size({"width": size, "height": size})
+            page.set_content(f"<style>body {{ margin: 0 }} svg {{ display: block; width: {size}px }}</style>{source}")
+            page.screenshot(path=OUT / file, omit_background=True)
+        browser.close()
+
+
 def main() -> None:
     OUT.mkdir(exist_ok=True)
     for file, markup in {"wordmark.svg": wordmark(), "mark.svg": mark()}.items():
         (OUT / file).write_text(markup)
+    rasterise(mark())
 
 
 if __name__ == "__main__":

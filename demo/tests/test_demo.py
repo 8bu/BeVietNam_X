@@ -2,10 +2,12 @@
 
 import functools
 import http.server
+import subprocess
 import threading
 
 import pytest
 
+from build import cdn
 from shared.testing import ENGINES
 
 PLAIN = '"Be Vietnam Pro Plain", sans-serif'
@@ -224,9 +226,83 @@ def test_narrow_header_fits(browser, site, width):
 
 def test_logo_and_styles_load(page):
     assert page.locator("h1 img").evaluate("e => e.complete && e.naturalWidth > 0")
-    icon = page.locator("link[rel=icon]").get_attribute("href")
-    for name in (icon, "wordmark.svg", "basecoat.css", "LICENSE.md", "OFL.txt"):
+    icons = page.locator("link[rel$=icon]").evaluate_all("links => links.map(e => e.getAttribute('href'))")
+    links = page.locator("footer a[href$='.txt'], footer a[href$='.md']")
+    licences = links.evaluate_all("links => links.map(e => e.getAttribute('href'))")
+    assert licences == ["MIT.txt", "OFL.txt", "LICENSE.md"]
+    for name in (*icons, *licences, "wordmark.svg", "basecoat.css"):
         assert page.request.get(page.url + name).ok, name
+
+
+@pytest.mark.parametrize("clipboard", [True, False], ids=["clipboard", "lan"])
+def test_copy_css(page, clipboard):
+    """`lan`: a plain HTTP address has no navigator.clipboard."""
+    page.evaluate("""clipboard => {
+        const value = clipboard ? { writeText: async (text) => { window.copied = text; } } : undefined;
+        Object.defineProperty(navigator, "clipboard", { configurable: true, get: () => value });
+        document.addEventListener("copy", () => { window.copied = document.activeElement.value; });
+    }""", clipboard)
+    for name, method in (("VNI", "vni"), ("Telex", "telex")):
+        switch(page, name)
+        page.get_by_role("button", name="Copy CSS").click()
+        css = page.evaluate("window.copied")
+        # Nothing is published, so the URL is the file beside the style.
+        assert f'src: url("BeVietNam_{name}-Regular.woff2")' in css
+        assert f'@font-face {{ font-family: "BeVietNam {name}"' in css and f".bevietnam-{method} {{" in css
+
+
+def test_analytics_on_the_deployed_host_only(page, browser, font_path):
+    assert page.evaluate("window.posthog") is None
+    context = browser.new_context()
+    sent = []
+
+    def serve(route):
+        url = route.request.url
+        if url.startswith("https://8bu.dev/"):
+            name = url.removeprefix("https://8bu.dev/") or "index.html"
+            path = font_path.parent / name
+            if path.is_file():
+                kind = "text/html" if name.endswith(".html") else None
+                return route.fulfill(path=path, content_type=kind)
+        sent.append(url)
+        route.abort()  # PostHog's library: its stub keeps what would be sent
+
+    context.route("**/*", serve)
+    live = context.new_page()
+    live.goto("https://8bu.dev/")
+    live.locator("textarea").fill("bi mat cua toi")
+    live.locator("#phrases button").first.click()
+    live.locator("textarea").fill("bi mat cua toi")
+    with live.expect_download():
+        live.get_by_role("link", name="TTF").click()
+    init, events = live.evaluate("""() => [posthog._i[0].slice(0, 2),
+        [...posthog].map(([name, event, properties]) => [name, event, properties])]""")
+    token, options = init
+    assert token.startswith("phc_")
+    assert options["autocapture"] is False and options["disable_session_recording"] is True
+    assert events == [["capture", name, {"method": "vni"}] for name in ("$pageview", "pick_example", "download_font")]
+    assert all("posthog" in url or url.endswith("favicon.ico") for url in sent), sent
+    context.close()
+
+
+def test_cdn_only_for_published_fonts(tmp_path):
+    def git(*args):
+        subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false",
+                        "-c", "tag.gpgsign=false", *args], cwd=tmp_path, check=True, capture_output=True)
+
+    (tmp_path / "pyproject.toml").write_text('[project]\nversion = "1.2.0"\n')
+    font = tmp_path / "shared" / "font"
+    font.parent.mkdir()
+    font.write_text("a")
+    git("init")
+    git("add", ".")
+    git("commit", "-m", "a")
+    git("tag", "v1.2.0")
+    assert cdn(tmp_path) == ""  # not published
+    git("tag", "dist-v1.2.0")
+    assert cdn(tmp_path) == "https://cdn.jsdelivr.net/gh/8bu/BeVietNam_X@dist-v1.2.0/dist/"
+    font.write_text("b")
+    assert cdn(tmp_path) == ""  # changed since
 
 
 def keyboard(page, visible):
