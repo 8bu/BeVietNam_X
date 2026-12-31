@@ -1,0 +1,33 @@
+# BeVietNam Telex: spec
+
+The second package. The decisions of the VNI spec apply (valid Vietnamese syllables only, traditional tone placement, shaping only, Regular weight, consumed keys ligate, coda rules, word boundaries, upper and lower case). This file gives only the Telex keys.
+
+## Layout of the monorepo
+
+- `BeVietNam_VNI/` (renamed from `BeVietNam_IM/`) and `BeVietNam_Telex/`: one package each, with its spec, its rules, its reference function and its tests.
+- `shared/`: syllable table, vendored base font, and build or test code that both packages use. No copy of the same code in both packages.
+- `demo/`: one demo page for both, with a small VNI / Telex switch. The design stays as it is now.
+- Font: `BeVietNam_Telex-Regular.ttf` and `.woff2`, family name `BeVietNam Telex`.
+
+## Keys
+
+| Keys | Effect |
+| :--- | :--- |
+| `s f r x j` | sắc, huyền, hỏi, ngã, nặng |
+| `z` | removes the tone |
+| `aa ee oo` | â ê ô |
+| `aw` | ă |
+| `ow uw` | ơ ư (`uow` gives ươ, as `uo7` does in VNI) |
+| `w` alone | ư, when the syllable is then valid (`nhw` is `như`) |
+| `dd` | đ |
+
+- A tone key may stand anywhere after the first vowel letter: `chaof` = `chafo`, `bieetj` = `bieejt`.
+- `w` may stand after its vowel or at the end of the syllable (`trawng`, `trangw`).
+- `aa ee oo dd` must be adjacent (tone keys between them are allowed).
+- A doubled key is an escape: the first hides, the second shows (`ass` renders `as`, `aaa` renders `aa`, `ddd` renders `dd`, `ww` renders `w`).
+- A letter that is a tone key stays a normal letter when it is not after a vowel (`xa`, `ra`, `sau`).
+- Accepted limit: some English words are also valid input (`is` renders `í`, `was` renders `ứa`). List the common ones in the README.
+
+## Test
+
+As for VNI: an independent `telex(word)` reference, every valid syllable in every supported key order and case, plus expectations written by hand, including the brief examples (`Xin chaof tamj bieetj` and `Xin chafo tajm bieejt` render `Xin chào tạm biệt`), and a list of common English words with their expected rendering.
