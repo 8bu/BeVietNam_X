@@ -6,7 +6,7 @@ Source: [BRIEF.md](BRIEF.md). Order of work: **VNI first**, Telex second. This d
 
 - One font file per typing method: `BeVietNam_VNI-Regular.ttf` and `.woff2`. Internal family name: `BeVietNam VNI`. The `.tff` ending is branding only.
 - Convert a run only when the result is a valid Vietnamese syllable. All other text renders unchanged.
-- A key typed twice stays literal: the first one hides, the second one shows (`a11` renders `a1`, `d99` renders `d9`, `a66` renders `a6`).
+- A key typed twice stays literal, anywhere in the word: the first one hides, the second one shows (`a11` renders `a1`, `d99` renders `d9`, `cha22o` renders `cha2o`, `d99ang` renders `d9ang`). The digits right after it show too.
 - Traditional tone placement (`hòa`, `thúy`, `khỏe`; but `hoàn`, `thuở`), as the Unikey default.
 - Regular weight only.
 - Conversion is in OpenType shaping only. No JavaScript converts text.
@@ -17,14 +17,16 @@ Source: [BRIEF.md](BRIEF.md). Order of work: **VNI first**, Telex second. This d
 | :--- | :--- |
 | 1 2 3 4 5 | sắc, huyền, hỏi, ngã, nặng |
 | 6 | â ê ô |
-| 7 | ơ ư (`uo7` gives ươ) |
+| 7 | ơ ư (`uo7` gives ươ; with no coda, uơ) |
 | 8 | ă |
 | 9 | đ |
-| 0 | removes the tone |
+| 0 | removes the tone; a tone key after it applies (`ban102` renders `bàn`) |
 
 - A key works directly after its letter and also later in the same syllable: `cha2o` = `chao2`, `bie65t` = `biet65` = `biet56`, `d9ang` = `dang9`.
 - Upper and lower case, including all capitals (`VIE65T` renders `VIỆT`).
-- A syllable is bounded by any character that is not a letter or a key digit. A syllable inside a longer letter run does not convert.
+- A syllable is bounded by any character that is not a key digit, or a letter or combining mark of Be Vietnam Pro. So a character that the font does not have is a boundary too (`a1中` renders `á中`). Invisible characters (zero-width space and joiners, soft hyphen) are outside this rule: a shaper may skip them. A syllable inside a longer run does not convert.
+- Only unaccented ASCII letters convert. A word that already has a Vietnamese letter or a combining mark stays as typed (`Viê5t`).
+- With no coda, `uo7` is uơ and converts only in real words: `huơ`, `khuơ`, `thuơ`, `thuở` (also typed `thu7o3`), and `quơ`. Others stay as typed (`muo7`).
 - A syllable with coda `c ch p t` takes only sắc or nặng; other tones stay literal (`biet2`).
 - Accepted limit: some text is also valid input (`A4` renders `Ã`). Escape with the doubled key.
 

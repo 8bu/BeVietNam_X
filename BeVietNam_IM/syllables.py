@@ -40,6 +40,8 @@ _ROUNDED = ("oa", "oă", "oe", "uâ", "uê", "uơ", "uy")  # written with "qu", 
 def _valid(onset: str, rime: str) -> bool:
     if onset == "qu":
         return rime in _QU
+    if rime == "uơ":  # the only words: huơ, khuơ, thuơ, thuở
+        return onset in ("h", "kh", "th")
     if rime == "ăk":  # place names: Đắk Lắk
         return onset in ("đ", "l")
     if rime in ("ă", "â"):  # letter names

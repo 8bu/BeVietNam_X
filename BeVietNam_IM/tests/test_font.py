@@ -39,9 +39,11 @@ def modifier_choices(word):
         # Of two keys the first one precedes the "o", or it would mark both letters.
         horn_u, horn_o = ("7", pair + 1, pair + 1), ("7", pair + 2, None)
         choices = [rest + [horn_o], rest + [horn_u, horn_o], rest + [("7", pair + 1, None)]]
-    elif "uơ" in word and not word.startswith("qu"):  # one key folds both
+    elif "uơ" in word and not word.startswith("qu"):  # "uo7", "u7o" and "u7o7"
         rest = [m for i, m in marks.items() if i not in horns]
-        choices = [rest + [("7", word.index("uơ") + 2, None)]]
+        at = word.index("uơ")
+        horn_u, horn_o = ("7", at + 1, at + 1), ("7", at + 2, None)
+        choices = [rest + [horn_o], rest + [horn_u], rest + [horn_u, horn_o]]
     return choices
 
 
@@ -151,8 +153,26 @@ def test_converts_whatever_the_css_features(shaper, features):
 UNCONVERTED = [
     "AVATAR Toyota WAVE To. Yo, fi fl ff ffi 1/2 2024 11:00 (A) -> <=",
     "Tiếng Việt đã có dấu sẵn: phở, bún chả, Đà Nẵng.",
-    "To1y AV9 Ta0o a11y mp3 T0 V8 P2P biet2",  # runs with keys that stay literal
+    "To1y AV9 Ta0o a1122b mp3 T0 V8 P2P biet2 A11000000000B",  # runs with keys that stay literal
+    "b\u0301a1 x\u0302 To\u03231",  # combining marks
 ]
+
+
+@pytest.mark.parametrize(
+    "typed,rendered",
+    [
+        ("a1中", "á中"),
+        ("a1²b", "á²b"),
+        ("中a1_b", "中á_b"),
+        ("cafe\u0301a1", "cafe\u0301a1"),
+        ("a1\u0301", "a1\u0301"),
+        ("b\u0301a1", "b\u0301a1"),
+    ],
+)
+def test_word_boundaries(shaper, upstream, typed, rendered):
+    """Font and reference agree on where a word ends."""
+    assert vni(typed) == rendered
+    assert shaper.glyphs(typed) == upstream.glyphs(rendered, {"liga": False})
 
 
 @pytest.mark.parametrize("text", UNCONVERTED)

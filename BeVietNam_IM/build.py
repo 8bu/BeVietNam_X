@@ -6,9 +6,9 @@ The GSUB stages, in order. Text is changed only when a whole run is a valid
 syllable; until then every glyph is a stand-in that the last stage can undo.
 
 1.  key      a digit after a letter becomes a `.key` mark
-2.  escape   the second digit of a doubled key becomes a literal `.esc`
+2.  escape   the second digit of a doubled key, and the digits after it, become literal `.esc`
 3.  fold     a modifier key marks its letters (`a.v6`) and becomes `.used`
-4.  tone     a tone key and `0` become `.used`; keys without effect are digits again
+4.  tone     a tone key becomes `.used`; a `0` turns it `.off`; keys without effect are digits again
 5.  flags    a run with a used key gets a start flag (which names the tone) and an end flag
 6.  onset    the onset letters become `.on` marks, with a flag that names their group
 7.  rime     flags, rime, end: the rime letters become final `.ok` glyphs
@@ -18,6 +18,10 @@ syllable; until then every glyph is a stand-in that the last stage can undo.
 
 A `.v6e` variant is a letter whose key is escaped: it counts as `â` for the
 syllable check, but renders as `a`.
+
+Stages 5 to 7 ignore marks, which the key and `.esc` stand-ins are. The combining marks
+of the base font are held as `.hold` letters, so that they stay part of their run. To
+look for a tone key past any number of marks, it is a base `.live` glyph for a moment.
 """
 
 import shutil
@@ -77,6 +81,11 @@ class Vni:
         self.letters = [c for c in "abcdefghijklmnopqrstuvwxyz"]
         self.letters += [c.upper() for c in self.letters]
         self.fold: dict[tuple[str, str, bool], str] = {}  # (letter, key, escaped)
+        self.hold = {
+            self.glyph(chr(code)): None for code in sorted(self.cmap) if unicodedata.category(chr(code))[0] == "M"
+        }
+        for glyph in self.hold:
+            self.hold[glyph] = self.new(f"{glyph}.hold", glyph)
         for key, (befores, _) in MODIFIERS.items():
             for letter in befores + befores.upper():
                 for escaped in (False, True):
@@ -87,10 +96,14 @@ class Vni:
         self.digit = {d: self.glyph(d) for d in digits}
         self.key = {d: self.new(f"{self.digit[d]}.key", self.digit[d], mark=True) for d in digits}
         self.used = {d: self.new(f"{self.digit[d]}.used", self.digit[d], mark=True) for d in digits}
-        self.esc = {d: self.new(f"{self.digit[d]}.esc", self.digit[d]) for d in digits[1:]}
+        self.off = {d: self.new(f"{self.digit[d]}.off", self.digit[d], mark=True) for d in "12345"}
+        self.esc = {d: self.new(f"{self.digit[d]}.esc", self.digit[d], mark=True) for d in digits}
 
-        # Start flags: "" no tone, "1".."5" tone, "x" tone removed, "e1".."e5" tone escaped.
-        states = ["", *"12345x", *(f"e{t}" for t in "12345")]
+        # A live tone key is a base while its start flag looks for it past any number of marks.
+        self.live = {(t, e): self.new(f"{self.digit[t]}.live{e}", self.digit[t]) for t in "12345" for e in ("", "e")}
+        self.zero = self.new(f"{self.digit['0']}.live", self.digit["0"])
+        # Start flags: "" no tone, "1".."5" tone, "e1".."e5" tone escaped.
+        states = ["", *"12345", *(f"e{t}" for t in "12345")]
         self.start = {s: self.new(f"flag.S{s}", self.lead) for s in states}
         self.start_ok = self.new("flag.Sok", self.lead)
         self.end = self.new("flag.E", self.gone)
@@ -100,7 +113,7 @@ class Vni:
         self.group_flags: list[str] = []
 
         self.real = [g for c, g in sorted(self.cmap.items()) if unicodedata.category(chr(c))[0] in "LM"]
-        self.text = self.real + list(self.fold.values())
+        self.text = [self.hold.get(g, g) for g in self.real] + list(self.fold.values())
 
     def glyph(self, char: str) -> str:
         return self.cmap[ord(char)]
@@ -149,21 +162,22 @@ class Vni:
         digits = cls(self.digit.values())
         used = cls(self.used.values())
         escapes = cls(self.esc.values())
-        run = cls([*self.text, *self.key.values(), *self.used.values()])
+        between = [*self.text, *self.key.values(), *self.used.values(), *self.off.values(), *self.esc.values()]
+        run = cls(between)
 
-        def gaps(start: int = 0):
-            return (f"{run} " * n for n in range(start, GAP + 1))
+        def gaps(start: int = 0, glyphs: str = run):
+            return (f"{glyphs} " * n for n in range(start, GAP + 1))
 
         to_key = self.single("to_key", {self.digit[d]: self.key[d] for d in self.digit})
-        unkey = self.single(
-            "unkey", {**{self.key[d]: self.digit[d] for d in self.digit}, **{self.esc[d]: self.digit[d] for d in self.esc}}
-        )
+        to_esc = self.single("to_esc", {self.key[d]: self.esc[d] for d in self.digit})
         use = self.single("use", {self.key[d]: self.used[d] for d in self.digit})
 
         # 1, 2
+        if self.hold:
+            self.stage("hold_marks", [f"sub {mark} by {held}" for mark, held in self.hold.items()])
         self.stage("keys", [f"sub {cls([*self.text, *self.key.values()])} {digits}' lookup {to_key}"])
-        self.stage("escape", [f"sub {self.key[d]} {self.key[d]}' by {self.esc[d]}" for d in self.esc])
-        self.stage("after_escape", [f"sub {cls([*self.esc.values(), *self.digit.values()])} {cls([*self.key.values(), *self.esc.values()])}' lookup {unkey}"])
+        self.stage("escape", [f"sub {self.key[d]} {self.key[d]}' by {self.esc[d]}" for d in "123456789"])
+        self.stage("after_escape", [f"sub {escapes} {cls(self.key.values())}' lookup {to_esc}"])
 
         # 3
         for key, (befores, _) in MODIFIERS.items():
@@ -179,7 +193,7 @@ class Vni:
             if key == "7":  # the "u" of "qu", "uu" and "ou" stays plain
                 before = cls(self.variants("quo"))
                 u = cls([self.glyph("u"), self.glyph("U")])
-                pressed = cls([*self.key.values(), *self.used.values()])
+                pressed = cls([*self.key.values(), *self.used.values(), *self.esc.values()])
                 rules += [f"ignore sub {before} {f'{pressed} ' * n}{u}'" for n in range(GAP)]
             # The key stays outside the input, so that "uo7" can fold both letters.
             mark = cls([self.key[key], self.used[key]])
@@ -190,7 +204,7 @@ class Vni:
             self.stage(f"modify{key}", rules)
             # A key is used if it follows a letter it folded, with no other such key between.
             folded = cls(g for (_, k, _), g in self.fold.items() if k == key)
-            others = cls(g for g in [*self.text, *self.key.values(), *self.used.values()] if g not in (self.key[key], self.used[key]))
+            others = cls(g for g in between if g not in (self.key[key], self.used[key]))
             self.stage(
                 f"use{key}",
                 [f"sub {folded} {f'{others} ' * n}{self.key[key]}' lookup {use}" for n in range(GAP + 1)],
@@ -199,33 +213,61 @@ class Vni:
 
         # 4
         tone_keys = cls(self.key[t] for t in "12345")
-        tone_used = cls(self.used[t] for t in "12345")
-        vowels = cls(self.variants(VOWELS))
-        self.stage("second_tone", [f"sub {tone_keys} {gap}{tone_keys}' lookup {unkey}" for gap in gaps()])
-        self.stage("use_tone", [f"sub {vowels} {gap}{tone_keys}' lookup {use}" for gap in gaps()])
-        zero = self.key["0"]
-        self.stage("second_zero", [f"sub {zero} {gap}{zero}' lookup {unkey}" for gap in gaps()])
-        self.stage("use_zero", [f"sub {tone_used} {gap}{zero}' lookup {use}" for gap in gaps()])
+        after_vowel = cls([*self.variants(VOWELS), *(self.used[t] for t in "12345")])  # or after an earlier tone
+        self.stage("use_tone", [f"sub {after_vowel} {gap}{tone_keys}' lookup {use}" for gap in gaps()])
+        # A "0" takes the live tone before it; a second live tone does not count.
+        def raise_tones(suffix: str) -> None:
+            """Live tone keys become bases: IgnoreMarks then leaves only them and the letters."""
+            escaped = [f"sub {self.used[t]}' {self.esc[t]} by {self.live[t, 'e']}" for t in "12345"]
+            self.stage(f"raise_escaped{suffix}", escaped)
+            self.stage(f"raise{suffix}", [f"sub {self.used[t]} by {self.live[t, '']}" for t in "12345"])
+
+        def lower_tones(suffix: str) -> None:
+            self.stage(f"lower{suffix}", [f"sub {glyph} by {self.used[t]}" for (t, _), glyph in self.live.items()])
+
+        live = cls(self.live.values())
+        removable = cls(self.live[t, ""] for t in "12345")  # not an escaped one
+        raise_tones("_keys")
+        self.stage("raise_zero", [f"sub {self.key['0']} by {self.zero}"])
+        switch_off = self.single("switch_off", {self.live[t, ""]: self.off[t] for t in "12345"})
+        use_zero = self.single("use_zero", {self.zero: self.used["0"]})
+        marked = f"{letters}' "
+        self.stage(
+            "remove_tone",
+            [f"ignore sub {live} {gap}{removable}'" for gap in gaps(0, letters)]
+            + [
+                f"sub {removable}' lookup {switch_off} {marked * n}{self.zero}' lookup {use_zero}"
+                for n in range(GAP + 1)
+            ],
+            skip_marks=True,
+        )
+        unuse = self.single("unuse", {glyph: self.digit[t] for (t, _), glyph in self.live.items()})
+        self.stage("second_tone", [f"sub {live} {gap}{live}' lookup {unuse}" for gap in gaps(0, letters)], skip_marks=True)
+        lower_tones("_keys")
+        self.stage("lower_zero", [f"sub {self.zero} by {self.key['0']}"])
         self.stage("unused_keys", [f"sub {self.key[d]} by {self.digit[d]}" for d in self.digit])
 
         # 5
         flag = self.insert("add_start", self.start[""], {g: g for g in self.text})
-        inside = cls([*self.text, *self.digit.values(), *self.key.values(), *self.used.values(), *self.esc.values()])
+        inside = cls([*between, *self.digit.values()])
         self.stage(
             "start",
             [f"ignore sub {inside} {letters}'"] + [f"sub {letters}' lookup {flag} {gap}{used}" for gap in gaps()],
         )
-        for name, source, target, after in [
-            *((f"tone{t}", "", t, self.used[t]) for t in "12345"),
-            *((f"tone_escaped{t}", t, f"e{t}", f"{self.used[t]} {self.esc[t]}") for t in "12345"),
-            *((f"tone_removed{t}", t, "x", self.used["0"]) for t in "12345"),
-        ]:
-            switch = self.single(f"set_{name}", {self.start[source]: self.start[target]})
-            self.stage(name, [f"sub {self.start[source]}' lookup {switch} {gap}{after}" for gap in gaps(1)])
+        # Only letters separate the flag from the live tone key, however many digits there are.
+        raise_tones("_state")
+        for t in "12345":
+            for escaped in ("", "e"):
+                switch = self.single(f"set_tone{escaped}{t}", {self.start[""]: self.start[escaped + t]})
+                self.stage(
+                    f"tone{escaped}{t}",
+                    [f"sub {self.start['']}' lookup {switch} {gap}{self.live[t, escaped]}" for gap in gaps(1, letters)],
+                    skip_marks=True,
+                )
+        lower_tones("_state")
         starts = cls(self.start.values())
         end = self.append("add_end", self.end, self.text)
         rules = [f"ignore sub {letters}' {letters}", f"ignore sub {letters}' {digits}"]
-        rules += [f"ignore sub {letters}' {escapes} {f'{digits} ' * n}{letters}" for n in range(GAP - 1)]
         rules += [f"sub {starts} {f'{letters} ' * n}{letters}' lookup {end}" for n in range(GAP)]
         self.stage("end", rules, skip_marks=True)
 
@@ -318,26 +360,31 @@ class Vni:
                 lookups[kind, tone] = self.single(f"{kind}{tone}", mapping)
             return lookups[kind, tone]
 
-        def matches(char: str) -> list[str]:
+        def matches(char: str, escapes=(False, True)) -> list[str]:
             """The glyphs that count as `char` of a rime."""
             if char in MODIFIED:
                 key, before = MODIFIED[char]
-                return [self.fold[c, key, e] for c in (before, before.upper()) for e in (False, True)]
+                return [self.fold[c, key, e] for c in (before, before.upper()) for e in escapes]
             return [self.glyph(char), self.glyph(char.upper())]
 
         accept = self.single("accept", {g: self.start_ok for g in self.start.values()})
-        states = {0: ["", "x", "e1", "e2", "e3", "e4", "e5"], **{t: [str(t)] for t in range(1, 6)}}
+        states = {0: ["", "e1", "e2", "e3", "e4", "e5"], **{t: [str(t)] for t in range(1, 6)}}
         rules = []
         for rime in RIMES:
-            # (typed letters, how each renders); "" keeps what the letter says.
-            patterns = [(rime, [""] * len(rime))]
+            # (typed letters, how each renders, whether the key of "ư" is escaped)
+            # "" keeps what the letter says.
+            patterns = [(rime, [""] * len(rime), (False, True))]
+            early = []  # "u7o": the key of "ư" horns the "o" too, unless escaped
             if "ươ" in rime:  # u7o + coda
-                kinds = [""] * len(rime)
-                kinds[rime.index("ơ")] = "horn"
-                patterns.append((rime.replace("ơ", "o"), kinds))
-            if rime == "uơ":  # uo7 with no coda
-                patterns.append(("ươ", ["plain", ""]))
-            for typed, kinds in patterns:
+                early.append((rime.replace("ơ", "o"), [""] * len(rime)))
+            if rime == "uơ":  # uo7 or u7o with no coda
+                patterns.append(("ươ", ["plain", ""], (False, True)))
+                early.append(("ưo", ["plain", ""]))
+            for typed, kinds in early:
+                horned = list(kinds)
+                horned[rime.index("ơ")] = "horn"
+                patterns += [(typed, horned, (False,)), (typed, kinds, (True,))]
+            for typed, kinds, u_escapes in patterns:
                 for tone, names in states.items():
                     if rime.endswith(STOPS):
                         if tone in (2, 3, 4):
@@ -350,7 +397,8 @@ class Vni:
                             name = lookup("plain", 0)
                         else:
                             name = lookup(kind or "apply", applied)
-                        body.append(f"{cls(matches(char))}' lookup {name}")
+                        glyphs = matches(char, u_escapes if char == "ư" else (False, True))
+                        body.append(f"{cls(glyphs)}' lookup {name}")
                     rules.append(f"sub {' '.join(body)} {self.end}'")
         d = cls(matches("đ"))
         rules.append(f"sub {self.start['']}' lookup {accept} {d}' lookup {lookup('apply', 0)} {self.end}'")
@@ -358,7 +406,7 @@ class Vni:
 
     def finish_stages(self) -> None:
         """Stages 8 to 10."""
-        pending = {flag: self.gone_ok for flag in [self.end, *self.used.values()]}
+        pending = {flag: self.gone_ok for flag in [self.end, *self.used.values(), *self.off.values()]}
         pending |= {flag: self.lead_ok for flag in self.group_flags}
         for source, name in self.on.items():
             real = self.cleanup[name]
@@ -379,8 +427,9 @@ class Vni:
         """Stage 10. A flag or a consumed key leaves no glyph, so it gets no letter-spacing."""
         lead, gone = self.lead, self.gone
         self.stage("join_lead", [f"sub {lead} {g} by {g}" for g in self.real] + [f"sub {lead} {lead} {g} by {g}" for g in self.real])
-        # At most five keys and the end flag stand together.
-        self.stage("collapse", [f"sub {' '.join([gone] * n)} by {gone}" for n in range(2, 9)])
+        # Keys removed with "0" add up, so two passes: up to 64 stand together.
+        for pass_ in (1, 2):
+            self.stage(f"collapse{pass_}", [f"sub {' '.join([gone] * n)} by {gone}" for n in range(2, 9)])
         self.stage("join_gone", [f"sub {g} {gone} by {g}" for g in self.real])
 
 

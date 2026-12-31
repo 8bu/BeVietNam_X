@@ -5,6 +5,9 @@ Written from SPEC.md. It shares only the syllable inventory with the font builde
 
 import re
 import unicodedata
+from pathlib import Path
+
+from fontTools.ttLib import TTFont
 
 from syllables import SYLLABLES
 
@@ -17,9 +20,14 @@ MODIFIED = {  # key -> letter -> result
     "9": {"d": "đ"},
 }
 _PLAIN = str.maketrans("ăâđêôơư", "aadeoou")
-# A run is bounded by any character that is not a letter or a key digit.
-_RUN = re.compile(r"(?:[0-9]|[^\W\d_])+")
-_ESCAPE = re.compile(r"([1-9])\1(?=[0-9]*$)")
+# A run is bounded by any character that is not a key digit, or a letter or combining
+# mark of the base font. The font cannot tell apart the characters it has no glyph for.
+_LETTERS = "".join(
+    chr(code)
+    for code in TTFont(Path(__file__).parent / "vendor" / "BeVietnamPro-Regular.ttf").getBestCmap()
+    if unicodedata.category(chr(code))[0] in "LM"
+)
+_RUN = re.compile(f"[0-9{re.escape(_LETTERS)}]+")
 
 # Plain spelling -> syllables. A lone "đ" has no rime.
 _BY_PLAIN: dict[str, list[tuple[str, str]]] = {"d": [("đ", "")]}
@@ -58,70 +66,80 @@ def _modify(letters: str, keys: list[tuple[str, int]]) -> dict[int, tuple[str, i
     return changed
 
 
-def _parse(run: str, escaped: bool = False) -> str | None:
-    """The syllable that the whole run spells, or None.
+def _scan(run: str) -> tuple[list[str], list[tuple[str, int]], set[int], dict[int, str]]:
+    """Split a run into letters, keys, the numbers of the escaped keys and the literal digits.
 
-    With `escaped`, the last key of the run must be valid but has no effect.
+    A doubled key is an escape: the first one is a key without effect, the second one
+    and the digits right after it are literal. Keys and literal digits are placed by
+    the number of letters before them.
     """
-    typed, keys = [], []
+    typed, keys, escaped, literal = [], [], set(), {}
+    previous = None  # the digit just before
     for c in run:
-        if c in "0123456789":
-            keys.append((c, len(typed)))
-        else:
+        if c not in "0123456789":
             typed.append(c)
+            previous = None
+            continue
+        if len(typed) in literal:
+            literal[len(typed)] += c
+        elif c == previous and c != "0":
+            escaped.add(len(keys) - 1)
+            literal[len(typed)] = c
+        else:
+            keys.append((c, len(typed)))
+        previous = c
+    return typed, keys, escaped, literal
+
+
+def _parse(run: str) -> str | None:
+    """What the run renders as if it spells a syllable, or None."""
+    typed, keys, escaped, literal = _scan(run)
     letters = "".join(typed).lower()
     if not keys or not letters.isascii():
         return None
 
-    tone, tone_number, cancelled = None, None, False
+    tone = None  # number of the tone key in force
     first_vowel = next((i for i, c in enumerate(letters) if c in "aeiouy"), None)
     for number, (key, position) in enumerate(keys):
         if key in TONES:
-            if tone or first_vowel is None or position <= first_vowel:
+            if tone is not None or first_vowel is None or position <= first_vowel:
                 return None
-            tone, tone_number = key, number
+            tone = number
         elif key == "0":
-            if not tone or cancelled:
+            if tone is None or tone in escaped:
                 return None
-            cancelled = True
+            tone = None
     changed = _modify(letters, keys)
     if changed is None:
         return None
 
     seen = "".join(changed[i][0] if i in changed else c for i, c in enumerate(letters))
+    mark = None if tone is None else keys[tone][0]
     for onset, rime in _BY_PLAIN.get(letters, ()):
         word = onset + rime
         accepted = {word}
         if "ươ" in rime:  # u7o + coda
             accepted.add(word.replace("ươ", "ưo"))
-        if rime == "uơ":  # uo7 with no coda
-            accepted.add(onset + "ươ")
+        if rime == "uơ":  # uo7 or u7o with no coda
+            accepted |= {onset + "ươ", onset + "ưo"}
         if seen not in accepted:
             continue
-        if tone in ("2", "3", "4") and not cancelled and rime.endswith(STOPS):
+        if mark in ("2", "3", "4") and rime.endswith(STOPS):
             return None
         out = list(word)
-        if escaped:
-            for i, (_, number) in changed.items():
-                if number == len(keys) - 1:
-                    out[i] = letters[i]
-        if tone and not cancelled and not (escaped and tone_number == len(keys) - 1):
+        for i, (_, number) in changed.items():
+            if number in escaped:
+                out[i] = letters[i]
+                if seen[i : i + 2] == "ưo":  # the "o" had its horn from the same key
+                    out[i + 1] = letters[i + 1]
+        if mark and tone not in escaped:
             i = len(onset) + tone_index(rime)
-            out[i] = unicodedata.normalize("NFC", out[i] + TONES[tone])
-        return "".join(c.upper() if t.isupper() else c for c, t in zip(out, typed))
+            out[i] = unicodedata.normalize("NFC", out[i] + TONES[mark])
+        out = [c.upper() if t.isupper() else c for c, t in zip(out, typed)]
+        return "".join(literal.get(i, "") + c for i, c in enumerate(out)) + literal.get(len(out), "")
     return None
-
-
-def _convert(match: re.Match[str]) -> str:
-    run = match[0]
-    pair = _ESCAPE.search(run)
-    if pair:
-        # A doubled key: the first one hides, the second one shows.
-        head = _parse(run[: pair.start() + 1], escaped=True)
-        return run if head is None else head + run[pair.start() + 1 :]
-    return _parse(run) or run
 
 
 def vni(word: str) -> str:
     """The text that `word` must render as. Accepts any string."""
-    return _RUN.sub(_convert, word)
+    return _RUN.sub(lambda match: _parse(match[0]) or match[0], word)
