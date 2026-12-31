@@ -32,7 +32,7 @@ def build(out: Path = DIST) -> Path:
         package.build(out)
     demo = ROOT / "demo"
     site = [*(demo / "logo").iterdir(), *(demo / "vendor" / "basecoat").iterdir()]
-    for source in (*site, BASE, ROOT / "OFL.txt"):
+    for source in (*site, BASE, ROOT / "OFL.txt", ROOT / "bevietnam-x.css"):
         shutil.copy(source, out)
     shutil.copy(ROOT / "LICENSE", out / "MIT.txt")  # a .txt name, so a browser shows it
     page = (demo / "index.html").read_text(encoding="utf-8")

@@ -1,0 +1,11 @@
+/* BeVietNam X: https://8bu.dev/bvnx/ · Fonts: SIL OFL 1.1 (OFL.txt) */
+@font-face {
+  font-family: "BeVietNam IM BeVNI";
+  src: url("BeVietNam_IM_BeVNI-Regular.woff2") format("woff2"), url("BeVietNam_IM_BeVNI-Regular.ttf") format("truetype");
+  font-display: block;
+}
+@font-face {
+  font-family: "BeVietNam IM BeTelex";
+  src: url("BeVietNam_IM_BeTelex-Regular.woff2") format("woff2"), url("BeVietNam_IM_BeTelex-Regular.ttf") format("truetype");
+  font-display: block;
+}

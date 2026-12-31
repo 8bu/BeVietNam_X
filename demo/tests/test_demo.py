@@ -263,12 +263,13 @@ def test_copy_css(page, clipboard):
 def test_analytics_on_the_deployed_host_only(page, browser, font_path):
     assert page.evaluate("window.posthog") is None
     context = browser.new_context()
+    home = "https://8bu.dev/bvnx/"  # where it is deployed: under a path
     sent = []
 
     def serve(route):
         url = route.request.url
-        if url.startswith("https://8bu.dev/"):
-            name = url.removeprefix("https://8bu.dev/") or "index.html"
+        if url.startswith(home):
+            name = url.removeprefix(home) or "index.html"
             path = font_path.parent / name
             if path.is_file():
                 kind = "text/html" if name.endswith(".html") else None
@@ -278,7 +279,10 @@ def test_analytics_on_the_deployed_host_only(page, browser, font_path):
 
     context.route("**/*", serve)
     live = context.new_page()
-    live.goto("https://8bu.dev/")
+    live.goto(home)
+    for family in ('"BeVietNam IM BeVNI"', '"BeVietNam IM BeTelex"', PLAIN):
+        assert live.evaluate("f => document.fonts.load(`24px ${f}`).then(faces => faces.length)", family) == 1
+    assert live.locator("h1 img").evaluate("e => e.decode().then(() => e.naturalWidth > 0)")
     live.locator("textarea").fill("bi mat cua toi")
     live.locator("#phrases button").first.click()
     live.locator("textarea").fill("bi mat cua toi")
@@ -288,9 +292,10 @@ def test_analytics_on_the_deployed_host_only(page, browser, font_path):
         [...posthog].map(([name, event, properties]) => [name, event, properties])]""")
     token, options = init
     assert token.startswith("phc_")
+    assert live.evaluate("posthog._i[0][1].before_send({ properties: {} }).properties.site") == "BeVietNam_X"
     assert options["autocapture"] is False and options["disable_session_recording"] is True
     assert events == [["capture", name, {"method": "vni"}] for name in ("$pageview", "pick_example", "download_font")]
-    assert all("posthog" in url or url.endswith("favicon.ico") for url in sent), sent
+    assert all("posthog" in url or url.endswith("favicon.ico") for url in sent), sent  # no asset outside the path
     context.close()
 
 
