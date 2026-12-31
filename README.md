@@ -54,7 +54,7 @@ uv run pytest -n 4
 | `shared/testing.py`, `shared/*_tests.py` | Test tools and the tests that every font passes |
 | `shared/vendor/` | The vendored base font |
 | `demo/` | The demo page and its test. The build copies the page, the logos and the styles into `dist/` |
-| `demo/logo/` | Wordmark and favicon, drawn by `demo/make_logo.py` from the Bold in `demo/vendor/logo-font/` |
+| `demo/logo/` | Wordmark, favicon and `logo.html` (the four logo variants side by side), drawn by `demo/make_logo.py`, which names the chosen one |
 | `demo/vendor/basecoat/` | Page styles, written by `scripts/vendor-ui.sh` (needs Node) |
 
 ## Licence
