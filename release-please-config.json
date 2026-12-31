@@ -7,6 +7,7 @@
       "release-type": "node",
       "initial-version": "0.1.0",
       "extra-files": [
+        "README.md",
         { "type": "toml", "path": "pyproject.toml", "jsonpath": "$.project.version" },
         { "type": "toml", "path": "uv.lock", "jsonpath": "$.package[?(@.name.value=='bevietnam-x')].version" }
       ]

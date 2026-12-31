@@ -255,8 +255,8 @@ def test_copy_css(page, clipboard):
         switch(page, name)
         page.get_by_role("button", name="Copy CSS").click()
         css = page.evaluate("window.copied")
-        # Nothing is published, so the URL is the file beside the style.
-        assert f'src: url("BeVietNam_IM_Be{name}-Regular.woff2")' in css
+        # The CDN URL once these fonts are published, the file beside the style until then.
+        assert f'src: url("{cdn()}BeVietNam_IM_Be{name}-Regular.woff2")' in css
         assert f'@font-face {{ font-family: "BeVietNam IM Be{name}"' in css and f".bevietnam-im-be{method} {{" in css
 
 
