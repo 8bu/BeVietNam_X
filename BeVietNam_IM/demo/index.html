@@ -23,19 +23,20 @@ header { display: flex; align-items: center; gap: 8px; margin-bottom: 32px; }
 h1 { margin: 0 auto 0 0; }
 h1 img { display: block; height: 26px; }
 
-/* The keys and what the font makes of them: one unit. */
+/* What the font makes of the keys, and the keys: one unit. */
 #type { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: calc(var(--radius) * 1.6); }
 #type:focus-within { border-color: var(--ring); }
 .label { display: flex; align-items: center; justify-content: space-between; min-height: 28px; padding: 4px 8px 0 16px;
   color: var(--muted-foreground); font-size: 12px; }
-textarea, #result { box-sizing: border-box; width: 100%; margin: 0; overflow: auto; letter-spacing: normal;
+textarea, #typed { box-sizing: border-box; width: 100%; margin: 0; overflow: auto; letter-spacing: normal;
   white-space: pre-wrap; overflow-wrap: anywhere; }
-textarea { flex: none; display: block; resize: none; border: 0; outline: 0; padding: 0 16px 10px; max-height: 200px;
-  background: transparent; color: var(--muted-foreground); caret-color: var(--foreground);
-  font: 18px/1.6 var(--plain); }
-textarea:focus-visible { outline: 0; }
-#result { min-height: 3.2em; max-height: 60vh; padding: 10px 16px 14px; border-top: 1px solid var(--border);
+textarea { flex: none; display: block; resize: none; border: 0; outline: 0; min-height: 3.2em; max-height: 60vh;
+  padding: 10px 16px 14px; background: transparent; color: var(--foreground); caret-color: var(--foreground);
   font: 44px/1.5 var(--vni); }
+textarea:focus-visible { outline: 0; }
+#preview { display: flex; flex-direction: column; border-top: 1px solid var(--border); }
+#preview .label { flex: none; }
+#typed { max-height: 120px; padding: 0 16px 10px; color: var(--muted-foreground); font: 14px/1.6 var(--plain); }
 
 #phrases { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 40px; }
 #phrases button { height: 34px; border-radius: 999px; font: 14px/1.6 var(--vni); }
@@ -50,14 +51,15 @@ footer a { color: inherit; }
 @media (max-width: 720px) {
   header { margin-bottom: 16px; }
   h1 img { height: 22px; }
-  #result { font-size: 32px; }
+  textarea { font-size: 32px; }
 }
 /* Above a phone's keyboard the two texts are all that is needed. --visible is set by the script. */
 body.typing #page { padding-top: 8px; }
 body.typing header { display: none; }
 body.typing #type { max-height: calc(var(--visible) - 16px); }
-body.typing textarea { max-height: calc(var(--visible) * 0.3); }
-body.typing #result { flex: 0 1 auto; max-height: none; }
+body.typing textarea { flex: 0 1 auto; min-height: 60px; max-height: none; }
+body.typing #preview { flex: none; }
+body.typing #typed { max-height: calc(var(--visible) * 0.2); }
 </style>
 
 <div id="page">
@@ -68,10 +70,13 @@ body.typing #result { flex: 0 1 auto; max-height: none; }
   </header>
   <main>
     <section id="type" aria-label="Try the font">
-      <div class="label"><label for="text">You type</label>
+      <div class="label"><label for="text">Type VNI here</label>
         <button type="button" class="btn" data-variant="ghost" data-size="sm" id="clear">Clear</button></div>
-      <textarea id="text" lang="vi" rows="1" aria-label="Type VNI here" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">Xin chao2 tam5 biet65</textarea>
-      <div id="result" lang="vi" role="region" aria-label="Rendered by BeVietNam VNI" tabindex="0"></div>
+      <textarea id="text" lang="vi" rows="1" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">Xin chao2 tam5 biet65</textarea>
+      <div id="preview">
+        <div class="label" id="typed-label">Keys typed</div>
+        <div id="typed" lang="vi" role="region" aria-labelledby="typed-label" tabindex="0"></div>
+      </div>
     </section>
     <div id="phrases" role="group" aria-label="Example phrases"></div>
     <p id="keys">
@@ -84,19 +89,21 @@ body.typing #result { flex: 0 1 auto; max-height: none; }
 </div>
 
 <script>
-// Nothing here converts text: it copies the typed keys, unchanged, and the fonts do the rest.
-const text = document.getElementById("text"), result = document.getElementById("result");
+// Nothing here converts text: the VNI font does that, and the keys are copied unchanged below.
+const text = document.getElementById("text"), typed = document.getElementById("typed");
 
 function grow() {
+  const top = text.scrollTop;
   text.style.height = "auto";
   text.style.height = `${text.scrollHeight}px`;
+  text.scrollTop = top;
 }
 function mirror() {
   grow();
-  result.textContent = text.value;
+  typed.textContent = text.value;
   if (text.selectionStart === text.value.length) {
     text.scrollTop = text.scrollHeight;
-    result.scrollTop = result.scrollHeight;
+    typed.scrollTop = typed.scrollHeight;
   }
 }
 function set(value) {
@@ -105,7 +112,7 @@ function set(value) {
 }
 text.addEventListener("input", mirror);
 
-for (const typed of [
+for (const keys of [
   "Xin cha2o ta5m bie65t",
   "Tie61ng Vie65t co1 da61u",
   "D9a81k La81k, Ha2 No65i, D9a2 Na84ng",
@@ -118,8 +125,8 @@ for (const typed of [
   chip.dataset.variant = "outline";
   chip.dataset.size = "sm";
   chip.lang = "vi";
-  chip.textContent = typed;
-  chip.addEventListener("click", () => set(typed));
+  chip.textContent = keys;
+  chip.addEventListener("click", () => set(keys));
   document.getElementById("phrases").append(chip);
 }
 const clear = document.getElementById("clear");

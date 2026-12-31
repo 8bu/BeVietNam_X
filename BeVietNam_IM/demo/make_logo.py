@@ -1,4 +1,4 @@
-"""Draw the logo of the demo page, as paths, from the vendored Be Vietnam Pro.
+"""Draw the logo of the demo page, as paths, from Be Vietnam Pro Bold.
 
 A plain wordmark for the header and the letter "â" on a square for the favicon.
 Run `uv run python demo/make_logo.py`.
@@ -12,7 +12,7 @@ from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 
 HERE = Path(__file__).parent
-BASE = HERE.parent / "vendor" / "BeVietnamPro-Regular.ttf"
+BASE = HERE / "vendor" / "logo-font" / "BeVietnamPro-Bold.ttf"
 OUT = HERE / "logo"
 INK = "#18181b"
 
@@ -44,7 +44,7 @@ def wordmark() -> str:
 
 
 def mark() -> str:
-    """64 units square. The stroke thickens the Regular weight so that it reads at 16px."""
+    """64 units square."""
     bounds = BoundsPen(glyphs)
     glyph = glyphs[cmap[ord("â")]]
     glyph.draw(bounds)
@@ -54,7 +54,7 @@ def mark() -> str:
     return svg(
         64, 64, "BeVietNam",
         f'<rect width="64" height="64" rx="12" fill="{INK}"/>'
-        f'<path d="{letter}" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>',
+        f'<path d="{letter}" fill="#fff"/>',
     )
 
 

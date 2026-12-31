@@ -49,39 +49,41 @@ def page(browser, site):
 
 
 def picture_of_unicode(page, text):
-    """The result pane holding real Vietnamese, drawn with the font that converts nothing."""
-    result = page.locator("#result")
-    result.evaluate("(e, [family, text]) => { e.style.fontFamily = family; e.textContent = text }", [PLAIN, text])
-    picture = result.screenshot()
-    result.evaluate("e => { e.style.fontFamily = ''; e.textContent = document.querySelector('textarea').value }")
+    """The textarea holding real Vietnamese, drawn with the font that converts nothing."""
+    area = page.locator("textarea")
+    keys = area.input_value()
+    area.evaluate("(e, [family, text]) => { e.style.fontFamily = family; e.value = text }", [PLAIN, text])
+    picture = area.screenshot()
+    area.evaluate("(e, keys) => { e.style.fontFamily = ''; e.value = keys }", keys)
     return picture
 
 
 def assert_shows(page, expected, message=None):
-    same = page.locator("#result").screenshot() == expected
+    same = page.locator("textarea").screenshot() == expected
     assert same, message
 
 
 def assert_both_visible(page, height=None):
-    """The rendered text is directly under the typed keys, both whole on the screen.
+    """The typed keys are directly under the rendered text, both whole on the screen.
 
     height: what a keyboard leaves of the screen; the layout viewport keeps its size.
     """
     width, full, scroll_width = page.evaluate("[innerWidth, innerHeight, document.documentElement.scrollWidth]")
     assert scroll_width <= width
-    typed, result = page.locator("textarea").bounding_box(), page.locator("#result").bounding_box()
-    for box in (typed, result):
-        assert box["width"] >= 300 and box["height"] >= 36
+    area, keys = page.locator("textarea").bounding_box(), page.locator("#typed").bounding_box()
+    for box in (area, keys):
+        assert box["width"] >= 300 and box["height"] >= 30
         assert box["x"] >= 0 and box["y"] >= 0
         assert box["x"] + box["width"] <= width and box["y"] + box["height"] <= (height or full)
-    assert typed["y"] + typed["height"] <= result["y"] <= typed["y"] + typed["height"] + 2
-    return typed, result
+    # Only the preview's label stands between them.
+    assert area["y"] + area["height"] <= keys["y"] <= area["y"] + area["height"] + 40
+    return area, keys
 
 
 def test_one_centred_column(page):
-    typed, result = assert_both_visible(page)
-    assert typed["width"] <= 720
-    assert abs(typed["x"] + typed["width"] / 2 - 720) <= 8
+    area, _ = assert_both_visible(page)
+    assert area["width"] <= 720
+    assert abs(area["x"] + area["width"] / 2 - 720) <= 8
 
 
 def test_live_typing(page):
@@ -91,17 +93,32 @@ def test_live_typing(page):
     area.fill("")
     area.press_sequentially(typed)
     assert area.input_value() == typed  # no script converts the text
-    assert page.locator("#result").text_content() == typed
+    assert page.locator("#typed").text_content() == typed
     assert_shows(page, expected)
 
 
-def test_typed_text_keeps_the_keys(page):
-    area = page.locator("textarea")
-    assert "Plain" in area.evaluate("e => getComputedStyle(e).fontFamily")
-    converted = area.screenshot()
-    area.evaluate("e => e.style.fontFamily = 'var(--vni)'")
-    differs = area.screenshot() != converted
+def test_preview_keeps_the_keys(page):
+    preview = page.locator("#typed")
+    assert "Plain" in preview.evaluate("e => getComputedStyle(e).fontFamily")
+    assert preview.evaluate("e => !e.isContentEditable")
+    plain = preview.screenshot()
+    preview.evaluate("e => e.style.fontFamily = 'var(--vni)'")
+    differs = preview.screenshot() != plain
     assert differs
+
+
+def test_editing_inside_the_rendered_text(page):
+    area = page.locator("textarea")
+    area.fill("chao ban")
+    expected = picture_of_unicode(page, "chào ban")
+    area.evaluate("e => e.setSelectionRange(4, 4)")  # after the picture: it sets the value
+    area.press_sequentially("2")
+    assert area.input_value() == "chao2 ban"
+    assert_shows(page, expected)
+    area.evaluate("e => e.setSelectionRange(6, 9)")
+    area.press_sequentially("em")
+    assert area.input_value() == "chao2 em"
+    assert page.locator("#typed").text_content() == "chao2 em"
 
 
 def test_every_keystroke_shows_at_once(page):
@@ -128,14 +145,14 @@ def test_backspace_takes_back_one_key(page):
 def test_clear_empties_both(page):
     page.get_by_role("button", name="Clear").click()
     assert page.locator("textarea").input_value() == ""
-    assert page.locator("#result").text_content() == ""
+    assert page.locator("#typed").text_content() == ""
 
 
 def test_example_fills_both(page):
     typed = "Truong72 D9ai5 ho5c"
     page.get_by_role("button", name="Truong72").click()
     assert page.locator("textarea").input_value() == typed
-    assert page.locator("#result").text_content() == typed
+    assert page.locator("#typed").text_content() == typed
 
 
 def test_downloads(page, font_path):
@@ -172,14 +189,15 @@ def test_iphone(browser, site, playwright):
     area.fill("")
     area.press_sequentially("truong72")
     assert_shows(page, expected)
+    assert area.evaluate("e => document.activeElement === e && e.selectionStart === e.value.length")
     keyboard(page, 424)
     assert_both_visible(page, 424)
     assert not page.locator("header").is_visible()
-    # A long text scrolls inside the two boxes, which follow the caret.
+    # A long text scrolls inside both boxes, which follow the caret.
     area.press_sequentially(" Tie61ng Vie65t co1 da61u" * 8)
     assert_both_visible(page, 424)
-    for box in (area, page.locator("#result")):
-        assert box.evaluate("e => e.scrollTop + e.clientHeight >= e.scrollHeight - 1 && e.clientHeight >= 60")
+    for box, least in ((area, 60), (page.locator("#typed"), 30)):
+        assert box.evaluate("(e, n) => e.scrollTop + e.clientHeight >= e.scrollHeight - 1 && e.clientHeight >= n", least)
     area.blur()
     assert page.locator("header").is_visible()
     page.context.close()
