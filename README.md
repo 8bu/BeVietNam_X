@@ -88,14 +88,14 @@ The full rules are in the [VNI spec](BeVietNam_VNI/SPEC.md) and the [Telex spec]
 | :--- | :--- | :--- | :--- |
 | [BeVietNam IM BeVNI](BeVietNam_VNI/README.md) | VNI keys show as Vietnamese | `Xin chao2 tam5 biet65` | Released |
 | [BeVietNam IM BeTelex](BeVietNam_Telex/README.md) | Telex keys show as Vietnamese | `Xin chaof tamj bieetj` | Released |
-| BeVietNam Chat | Turns chat slang into standard Vietnamese | | Coming soon |
-| BeVietNam Yahoo | Decodes the Y2K Yahoo teencode of the 8x/9x generation into standard Vietnamese | | Coming soon |
+| 2. ████████ | ████████████ | | Coming soon |
+| 3. ████████ | ████████████ | | Coming soon |
 
 ## Roadmap
 
 - **BeVietNam IM** (VNI and Telex): done.
-- **BeVietNam Chat**: coming soon.
-- **BeVietNam Yahoo**: coming soon.
+- **2.** ████████: coming soon.
+- **3.** ████████: coming soon.
 
 ## Development
 
