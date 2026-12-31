@@ -34,7 +34,7 @@ Source: [BRIEF.md](BRIEF.md). Order of work: **VNI first**, Telex second. This d
 - Python with `uv`, `fontTools`, `uharfbuzz`, `pytest`, `pytest-xdist`.
 - Put the rules in `ccmp` for `DFLT` and `latn`, so that they stay active with letter spacing and with `liga`/`calt` off.
 - Keep the upstream GSUB and GPOS behaviour and kerning for text that does not convert.
-- A consumed key becomes an empty zero-width glyph. Do not depend on glyph deletion.
+- A consumed key leaves no glyph: ligate it into the glyph before it (GSUB ligature). CSS `letter-spacing` must not open a gap inside a converted word; test this.
 
 ## Test
 

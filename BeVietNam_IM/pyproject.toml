@@ -1,0 +1,12 @@
+[project]
+name = "bevietnam-im"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = ["brotli", "fonttools"]
+
+[dependency-groups]
+dev = ["playwright", "pytest", "pytest-xdist", "uharfbuzz"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

@@ -4,4 +4,4 @@ Monorepo for the BeVietNam font family. The fonts are derived from [Be Vietnam P
 
 | Project | Status |
 | :--- | :--- |
-| [BeVietNam_IM.tff](BeVietNam_IM/BRIEF.md) | Vietnamese input method as a font. Design stage. |
+| [BeVietNam_IM.tff](BeVietNam_IM/BRIEF.md) | Vietnamese input method as a font. [VNI font](BeVietNam_IM/README.md) builds; no demo yet. |
