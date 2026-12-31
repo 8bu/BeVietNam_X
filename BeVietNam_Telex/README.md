@@ -12,6 +12,10 @@ Be Vietnam Pro that renders Telex typing as Vietnamese: `Xin chaof tamj bieetj` 
 
 ## Rules beyond the spec
 
+- A second `a`, `e` or `o` anywhere later in a syllable makes `â ê ô`: `tama` is `tâm`, `hongo`
+  is `hông`, `bietje` is `biệt`. Only when the result is a syllable (`banana` and `dataf` stay as
+  typed). A third one takes it back: `tamaa` is `tama`. The second `o` of `oao` and `oeo` is a
+  letter (`ngoeof` is `ngoèo`).
 - `ooo` before `c` or `ng` is `oo`: `xooong` is `xoong`, `sooocs` is `soóc`. Tone keys and `z` may
   stand between the `o` keys (`soosoc` is `soóc`, `xoofong` is `xoòng`).
 - A second `d` anywhere later in a word that starts with `d` makes đ: `ditdj` is `địt`, `dangd`
@@ -40,7 +44,14 @@ Set such text in an ordinary font, or double the key.
 | box | bõ | tax | tã | test | tét |
 | best | bét | rest | rét | there | thể |
 | these | thế | did | đi | dad | đa |
-| dud | đu | | | | |
+| dud | đu | data | dât | nana | nân |
+| mama | mâm | papa | pâp | tata | tât |
+| meme | mêm | photo | phôt | moto | môt |
+| mono | môn | dodo | đô | here | hể |
+| sense | sến | | | | |
+
+For the words that a second `a`, `e` or `o` changes, a third one gives the word back: `dataa`
+shows `data`, `nanaa` `nana`.
 
 A doubled letter also loses one: `pass` shows `pas`, `miss` `mis`, `less` `les`, `boss` `bos`,
 `kiss` `kis`. So does a third `d`: `daddy` shows `dady`.

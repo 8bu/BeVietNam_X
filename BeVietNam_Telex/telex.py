@@ -28,12 +28,15 @@ def _classify(run: str) -> list[list[str]]:
         c = char.lower()
         kind, last = tokens[-1] if tokens else ("", "")
         last = last.lower()
-        before = tokens[:]  # without the tone keys next to the letter typed last
+        # "ooo", maybe with tone letters between the second and the third.
+        before = tokens[:-1]
         while before and before[-1][0] == "key" and before[-1][1].lower() in TONE_LETTERS:
             before.pop()
         after_oo = (
             c in TONE_LETTERS
-            and [(k, t.lower()) for k, t in tokens[-2:]] == [("key", "o"), ("esc", "o")]
+            and (kind, last) == ("esc", "o")
+            and bool(before)
+            and (before[-1][0], before[-1][1].lower()) == ("key", "o")
             and _is_coda_of_oo(run[i + 1 :])
         )
         # The last "d" so far, in a run that starts with "d".
@@ -44,8 +47,11 @@ def _classify(run: str) -> list[list[str]]:
             new = "esc"
         elif c in TONE_LETTERS:
             new = "key" if any(t.lower() in VOWELS for _, t in tokens) else "letter"
-        elif c in "aeo":
-            new = "key" if before and before[-1][0] == "letter" and before[-1][1].lower() == c else "letter"
+        elif c in "aeo":  # the second is the key, the third its escape
+            same = next((k for k, t in reversed(tokens) if t.lower() == c), None)
+            letters = [t.lower() for k, t in tokens if k == "letter"]
+            glide = c == "o" and letters[-2:] in (["o", "a"], ["o", "e"])  # "oao", "oeo"
+            new = "esc" if same == "key" else "key" if same == "letter" and not glide else "letter"
         elif c == "d" and d is not None:  # the second is the key, the third its escape
             new = "key" if d == 0 else "esc" if tokens[d][0] == "key" else "letter"
         else:
@@ -118,8 +124,8 @@ def _parse(run: str) -> str:
             if char.lower() == "w":
                 slots.append(None)
         elif kind == "esc":
-            if char.lower() == "d":  # its key may be far back
-                escaped.add(next(n for n, (k, _) in enumerate(keys) if k.lower() == "d"))
+            if char.lower() in "aeod":  # its key may be far back
+                escaped.add(max(n for n, (k, _) in enumerate(keys) if k.lower() == char.lower()))
             elif previous == "key":
                 escaped.add(len(keys) - 1)
             literal[len(slots)] = literal.get(len(slots), "") + char
@@ -130,7 +136,8 @@ def _parse(run: str) -> str:
     for number, (char, position) in enumerate(keys):
         c = char.lower()
         if c in "aeod":
-            slot = 0 if c == "d" else position - 1  # "d" marks the first letter
+            # "d" marks the first letter, a vowel the same vowel before it.
+            slot = 0 if c == "d" else max(i for i in range(position) if (slots[i] or "").lower() == c)
             changed[slot] = ({"a": "â", "e": "ê", "o": "ô", "d": "đ"}[c], number)
     lone = []
     for number, (char, position) in enumerate(keys):

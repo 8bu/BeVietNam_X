@@ -15,7 +15,7 @@ The second package. The decisions of the VNI spec apply (valid Vietnamese syllab
 | :--- | :--- |
 | `s f r x j` | sắc, huyền, hỏi, ngã, nặng |
 | `z` | removes the tone |
-| `aa ee oo` | â ê ô |
+| `a` … `a`, `e` … `e`, `o` … `o` | â ê ô |
 | `aw` | ă |
 | `ow uw` | ơ ư (`uow` gives ươ, as `uo7` does in VNI) |
 | `w` alone | ư, when the syllable is then valid (`nhw` is `như`) |
@@ -23,7 +23,11 @@ The second package. The decisions of the VNI spec apply (valid Vietnamese syllab
 
 - A tone key may stand anywhere after the first vowel letter: `chaof` = `chafo`, `bieetj` = `bieejt`.
 - `w` may stand after its vowel or at the end of the syllable (`trawng`, `trangw`).
-- `aa ee oo` must be adjacent (tone keys between them are allowed).
+- A second `a`, `e` or `o` anywhere later in the syllable makes â ê ô, as in Unikey, in any order with
+  the tone key: `tama` = `taam` = `tâm`, `hongo` = `hông`, `bietje` = `bieetj` = `biệt`. The syllable
+  and coda rules still apply (`dataf` stays `dataf`). The second `o` of `oao` and `oeo` is a letter
+  (`ngoeof` = `ngoèo`).
+- A third `a`, `e` or `o` is an escape wherever it stands: `tamaa` renders `tama`.
 - In a syllable that starts with `d`, a second `d` anywhere later makes đ, in any order with the other
   keys: `ditdj` = `ditjd` = `ddijt` = `địt`, `dangd` = `đang` (as `d9` in VNI). The syllable and coda
   rules still apply. A `d` in any other word is a letter.
@@ -32,7 +36,9 @@ The second package. The decisions of the VNI spec apply (valid Vietnamese syllab
 - The keys right after an escape are literal (`asss` renders `ass`). `ww` with no vowel to mark renders `w`; `www` stays `www`.
 - `ooo` before `c` or `ng` is the `oo` of `xoong` and `soóc`; tone keys may stand between the `o` keys.
 - A letter that is a tone key stays a normal letter when it is not after a vowel (`xa`, `ra`, `sau`).
-- Accepted limit: some English words are also valid input (`is` renders `í`, `was` renders `ứa`). List the common ones in the README.
+- Accepted limit: some English words are also valid input (`is` renders `í`, `was` renders `ứa`). The
+  delayed `â ê ô` adds more: `data` renders `dât`, `nana` `nân`, `mama` `mâm`, `papa` `pâp`, `photo`
+  `phôt`, `dodo` `đô`, `here` `hể`, `sense` `sến`. List the common ones in the README.
 
 ## Test
 

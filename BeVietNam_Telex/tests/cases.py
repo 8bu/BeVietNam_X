@@ -20,6 +20,12 @@ CONVERTED = BRIEF + [
     ("quas quoocs quowr quyeenf", "quá quốc quở quyền"),
     # tone keys anywhere after the first vowel, also between the doubled letters
     ("chafo bieejt asa", "chào biệt ấ"),
+    # a second "a", "e" or "o" anywhere later in the syllable makes "â ê ô"
+    ("tama hongo bietje TAMA Hongo", "tâm hông biệt TÂM Hông"),
+    ("tamas tamsa tasma bietej bieetj", "tấm tấm tấm biệt biệt"),
+    ("quana toio nguyene dangad dataj", "quân tôi nguyên đâng dật"),
+    # but not the second "o" of "oao" and "oeo"
+    ("ngoaof ngoeof khoeo ngoafo", "ngoào ngoèo khoeo ngoào"),
     # "w": after its vowel or at the end; one "w" or two for "ươ"
     ("trawng trangw truowng truwowng truowfng ruowuj ruouwj", "trăng trăng trương trương trường rượu rượu"),
     ("muaw muwa uw ow aw hoawcj quawn cuuw uwu", "mưa mưa ư ơ ă hoặc quăn cưu ưu"),
@@ -50,7 +56,10 @@ ESCAPED = [
     ("asss assf wwas", "ass asf was"),
     ("chafff ddang dddang", "chaff đang ddang"),
     # a third "d" escapes, wherever it stands
-    ("dadd ddad dangdd DADD ditdjd ditdd dadddang", "dad dad dangd DAD dịtd ditd dadddang"),
+    ("dadd ddad dangdd DADD ditdjd ditdd dadddang", "dad dad dangd DAD dịtd ditd dâddng"),
+    # a third "a", "e" or "o" escapes, wherever it stands
+    ("tamaa hongoo bietjee TAMAA", "tama hongo biẹte TAMA"),
+    ("dataa tamaaf tamasa oofo", "data tamaf táma òo"),
     # a doubled tone key is a letter, so a stop coda does not limit it
     ("catff CATFF bieetff catrr catxx", "catf CATF biêtf catr catx"),
     ("wass wwass", "ưas wass"),
@@ -59,9 +68,10 @@ ESCAPED = [
 LITERAL = [
     "0 1 9 10 99 100 1990 2024 2026 3.14 12/05/2025 +84 912 345 678",
     "mp3 mp4 abc1 x86 s3 es6 css3 w3c ass1 user123 iso8601",
-    "www www.example.com/data https://example.com/v2?id=123&t=9#s4",
+    "www www.example.com/user https://example.com/v2?id=123&t=9#s4",
     "xa ra sa sau trang ngang rau xanh so no la ta me",
-    "data add odd baba mama nana dead died daddad",
+    "add odd baba dada banana gaga logo code area dead died daddad",
+    "dataf matax tatar ngoao khoeo",
     # a stop coda takes no huyền; no "đ" unless the word starts with "d"
     "ditfd dacrd adad bidd 2dad",
     "bieets1 biets sachf matr muow truo z zz jz asfs",
@@ -85,6 +95,9 @@ ENGLISH = {
     "error": "error", "arrow": "arrow", "the": "the", "that": "that", "text": "text", "next": "next",
     "did": "đi", "dad": "đa", "dud": "đu", "dead": "dead", "died": "died", "dodge": "dodge",
     "daddy": "dady", "added": "added", "David": "David", "dread": "dread",
+    "data": "dât", "nana": "nân", "mama": "mâm", "papa": "pâp", "tata": "tât", "meme": "mêm",
+    "photo": "phôt", "moto": "môt", "mono": "môn", "dodo": "đô", "here": "hể", "sense": "sến",
+    "banana": "banana", "logo": "logo", "home": "home", "note": "note",
     "hello": "hello", "about": "about", "from": "from", "your": "your", "can": "can", "are": "are",
 }
 

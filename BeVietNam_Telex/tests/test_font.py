@@ -35,7 +35,7 @@ def test_english_words(shaper):
 def modifier_choices(word):
     """Each way to type the letters of a toneless word: [(letters, [(key, first, last or None)])]."""
     plain = word.translate(PLAIN)
-    doubled = [(plain[i], i + 1, i + 1) for i, c in enumerate(word) if c in "âêô"]
+    doubled = [(plain[i], i + 1, None) for i, c in enumerate(word) if c in "âêô"]
     if word.startswith("đ"):  # the second "d" may stand anywhere later
         doubled.append(("d", 1, None))
     oo = word.find("oo")
@@ -80,8 +80,9 @@ def typings(plain, keys):
             continue
         if "ww" in typed:
             continue
-        # "aa ee oo" stay adjacent: a "d" between them splits the pair.
-        if re.search(r"([aeo])[sfrxjz]*d[sfrxjz]*\1", typed):
+        # The "o"s of "ooo" stay together: a "d" between them leaves the third one an escape.
+        ooo = any(k == "o" and last is not None for k, _, last in keys)
+        if ooo and re.search(r"o[sfrxjz]*d[sfrxjz]*o", typed):
             continue
         if typed not in seen:
             seen.add(typed)
