@@ -163,11 +163,17 @@ function mirror() {
     typed.scrollTop = typed.scrollHeight;
   }
 }
-function set(value) {
+// The index of the example that fills the box untouched, -1 once the text is the user's.
+let picked = 0;
+function set(value, example = -1) {
+  picked = example;
   text.value = value;
   mirror();
 }
-text.addEventListener("input", mirror);
+text.addEventListener("input", () => {
+  picked = -1;
+  mirror();
+});
 
 // Everything that differs between the input methods. The examples say the same in both.
 const METHODS = {
@@ -204,10 +210,9 @@ let method;
 // `window.posthog` exists only on the deployed page. No event carries what is in the box.
 const track = (event) => window.posthog?.capture(event, { method });
 
-// The first example is the text of a new page, the others are the chips. An example that is
-// still in the box turns into its counterpart; any other text is the user's and stays.
+// The first example is the text of a new page, the others are the chips. An untouched example
+// turns into its counterpart; typed text stays, even if it reads like an example.
 function use(id) {
-  const example = method ? METHODS[method].examples.indexOf(text.value) : 0;
   method = id;
   const { name, note, keys, examples } = METHODS[id];
   document.documentElement.dataset.method = id;
@@ -224,7 +229,7 @@ function use(id) {
   }));
   document.getElementById("note").textContent =
     `${note} Only the look changes: copy, search and forms get the keys you typed, not the marks.`;
-  document.getElementById("phrases").replaceChildren(...examples.slice(1).map((phrase) => {
+  document.getElementById("phrases").replaceChildren(...examples.slice(1).map((phrase, i) => {
     const chip = document.createElement("button");
     chip.type = "button";
     chip.className = "btn";
@@ -233,12 +238,12 @@ function use(id) {
     chip.lang = "vi";
     chip.textContent = phrase;
     chip.addEventListener("click", () => {
-      set(phrase);
+      set(phrase, i + 1);
       track("pick_example");
     });
     return chip;
   }));
-  set(example < 0 ? text.value : examples[example]);
+  set(picked < 0 ? text.value : examples[picked], picked);
   document.fonts.ready.then(grow);  // the other font may still be loading
   document.getElementById("family").textContent = `BeVietNam ${name}`;
 }

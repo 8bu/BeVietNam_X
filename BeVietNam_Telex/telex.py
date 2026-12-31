@@ -1,6 +1,8 @@
 """The reference for Telex conversion: what a text must look like in the font.
 
-Written from SPEC.md, independently of the font rules.
+Written from SPEC.md, independently of the font rules. One limit of the font is not
+mirrored here: it looks at most 10 glyphs (`GAP`) between two related glyphs, so for longer
+runs `telex` gives the converted text and the font may not.
 """
 
 from shared.reference import RUN, compose, interleave
@@ -12,18 +14,11 @@ VOWELS = "aeiouyw"
 
 def _is_coda_of_oo(rest: str) -> bool:
     """Does "c" or "ng" follow, maybe after tone letters?"""
-    for first in range(3):
-        if any(c.lower() not in TONE_LETTERS for c in rest[:first]):
-            return False
-        after = rest[first:]
-        if after[:1].lower() == "c":
-            return True
-        if after[:1].lower() == "n":
-            for second in range(3):
-                between, tail = after[1 : 1 + second], after[1 + second :]
-                if all(c.lower() in TONE_LETTERS for c in between) and tail[:1].lower() == "g":
-                    return True
-    return False
+    letters = TONE_LETTERS + TONE_LETTERS.upper()
+    after = rest.lstrip(letters)
+    if after[:1].lower() == "n":
+        return after[1:].lstrip(letters)[:1].lower() == "g"
+    return after[:1].lower() == "c"
 
 
 def _classify(run: str) -> list[list[str]]:
@@ -41,9 +36,7 @@ def _classify(run: str) -> list[list[str]]:
             and [(k, t.lower()) for k, t in tokens[-2:]] == [("key", "o"), ("esc", "o")]
             and _is_coda_of_oo(run[i + 1 :])
         )
-        if not c.isascii() or not c.isalpha():
-            new = "letter"
-        elif after_oo:
+        if after_oo:
             new = "key"
         elif kind == "esc" and c in TONE_LETTERS + "w" or kind in ("esc", "key") and c == last:
             new = "esc"
@@ -60,12 +53,21 @@ def _classify(run: str) -> list[list[str]]:
 
 
 def _double_o(tokens: list[list[str]]) -> bool:
-    """In "ooo" + coda the second "o" is consumed and the third is a letter."""
+    """In "ooo" + coda the second "o" is consumed and the third is a letter.
+
+    Tone keys may stand between the second and the third.
+    """
     found = False
-    for i in range(1, len(tokens)):
-        pair = [(kind, c.lower()) for kind, c in tokens[i - 1 : i + 1]]
-        if pair == [("key", "o"), ("esc", "o")] and _is_coda_of_oo("".join(c for _, c in tokens[i + 1 :])):
-            tokens[i - 1][0] = "used"
+    for i, (kind, char) in enumerate(tokens):
+        if kind not in ("letter", "esc") or char.lower() != "o":
+            continue
+        second = i - 1
+        while second >= 0 and tokens[second][0] == "key" and tokens[second][1].lower() in TONE_LETTERS:
+            second -= 1
+        if second < 0 or tokens[second][0] != "key" or tokens[second][1].lower() != "o":
+            continue
+        if _is_coda_of_oo("".join(c for _, c in tokens[i + 1 :])):
+            tokens[second][0] = "used"
             tokens[i][0] = "letter"
             found = True
     return found
@@ -95,6 +97,8 @@ def _w_targets(slots: list[str | None], changed: dict[int, tuple[str, int]], pos
 
 def _parse(run: str) -> str:
     """What the run renders as."""
+    if not (run.isascii() and run.isalpha()):  # a digit, a Vietnamese letter or a mark
+        return run
     tokens = _classify(run)
     consumed = _double_o(tokens)
 
@@ -169,7 +173,7 @@ def _parse(run: str) -> str:
         i = sum(place < position for place in places)
         moved[i] = moved.get(i, "") + chars
 
-    if not (keys or consumed) or not all(c.isascii() and c.isalpha() for c in letters):
+    if not (keys or consumed):
         return run
     out = compose(letters, marked, tone, tone_escaped, horned)
     return run if out is None else interleave(out, moved)

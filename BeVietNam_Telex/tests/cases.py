@@ -26,6 +26,10 @@ CONVERTED = BRIEF + [
     ("huow khuow thuow quow", "huơ khuơ thuơ quơ"),
     # "ooo" is the "oo" of an "oo" rime
     ("xooong sooocs soooc booong", "xoong soóc sooc boong"),
+    # tone keys and "z" may also stand between the "o"s of "ooo" and before its coda
+    ("soosoc SOOSOC xoofong Xoofong", "soóc SOÓC xoòng Xoòng"),
+    ("sooofzsc xooofzfzng xooonfzfzg soofozjc", "soóc xoong xoong soọc"),
+    ("xoofzfzofzfzng sooofzsc/chaof", "xoong soóc/chào"),
     # "z" removes the tone
     ("asz toansz casz", "a toan ca"),
     ("chaof,tamj-bieetj!(ans)_anf", "chào,tạm-biệt!(án)_àn"),
@@ -41,6 +45,9 @@ ESCAPED = [
     # the keys right after an escape are literal
     ("asss assf wwas", "ass asf was"),
     ("chafff ddang dddang", "chaff đang ddang"),
+    # a doubled tone key is a letter, so a stop coda does not limit it
+    ("catff CATFF bieetff catrr catxx", "catf CATF biêtf catr catx"),
+    ("wass wwass", "ưas wass"),
 ]
 
 LITERAL = [
@@ -81,6 +88,13 @@ BOUNDARIES = [
     ("as\u0301", "as\u0301"),
     ("b\u0301as", "b\u0301as"),
     ("as2", "as2"),
+    # "ww" keeps the same runs as every other rule
+    ("éww", "éww"),
+    ("wwé", "wwé"),
+    ("www\u0301", "www\u0301"),
+    ("A2WW/CHAOF", "A2WW/CHÀO"),
+    ("ww3c", "ww3c"),
+    ("ww中", "w中"),
 ]
 
 UNCONVERTED = [

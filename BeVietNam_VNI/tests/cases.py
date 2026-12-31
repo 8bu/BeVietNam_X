@@ -34,6 +34,7 @@ CONVERTED = BRIEF + [
 
 # A doubled key: the first one hides, the second one shows.
 ESCAPED = [
+    ("cat22 CAT33 biet644", "cat2 CAT3 biêt4"),  # the digit is a letter: no stop-coda limit
     ("a11 d99 a66 A44", "a1 d9 a6 A4"),
     ("A110 A111 an11 ban88", "A10 A11 an1 ban8"),
     ("thuo77 truong77 truong722", "thuo7 truong7 trương2"),

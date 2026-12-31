@@ -12,10 +12,12 @@ Be Vietnam Pro that renders Telex typing as Vietnamese: `Xin chaof tamj bieetj` 
 
 ## Rules beyond the spec
 
-- `ooo` before `c` or `ng` is `oo`: `xooong` is `xoong`, `sooocs` is `soóc`.
+- `ooo` before `c` or `ng` is `oo`: `xooong` is `xoong`, `sooocs` is `soóc`. Tone keys and `z` may
+  stand between the `o` keys (`soosoc` is `soóc`, `xoofong` is `xoòng`).
 - `aaa`, `ass`, `ddd`: the doubled key hides once and shows once. Keys right after it show too
-  (`asss` is `ass`).
-- `ww` with no vowel to mark is a plain `w`; `www` stays as typed.
+  (`asss` is `ass`). A doubled tone key is a letter, so `catff` is `catf`.
+- `ww` with no vowel to mark is a plain `w`; `www` stays as typed, as does `ww` in a word with a
+  digit, a Vietnamese letter or a combining mark.
 - A digit is part of its word, so `w3c`, `s3` and `es6` stay as typed.
 - A second tone key leaves the word as typed (`asf`).
 
@@ -40,7 +42,10 @@ Set such text in an ordinary font, or double the key.
 A doubled letter also loses one: `pass` shows `pas`, `miss` `mis`, `less` `les`, `boss` `bos`,
 `kiss` `kis`.
 
+In a word with two keys, doubling one is not enough: `wass` shows `ưas`, and `wwass` shows `wass`,
+not `was`. Set such words in an ordinary font.
+
 ## Limits
 
 As for VNI: copy, search and forms give the typed keys; a key more than 10 glyphs after its
-letter has no effect.
+letter has no effect. `telex(text)` does not mirror that last limit.

@@ -64,7 +64,7 @@ def compose(
             accepted |= {onset + "ươ", onset + "ưo"}
         if seen not in accepted:
             continue
-        if tone in ("2", "3", "4") and rime.endswith(STOPS):
+        if tone in ("2", "3", "4") and rime.endswith(STOPS) and not tone_escaped:
             return None
         out = list(word)
         for i, (_, escaped) in changed.items():

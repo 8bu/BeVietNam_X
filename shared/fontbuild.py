@@ -406,10 +406,8 @@ class Engine:
                 patterns += [(typed, horned, (False,)), (typed, kinds, (True,))]
             for typed, kinds, u_escapes in patterns:
                 for tone, names in states.items():
-                    if rime.endswith(STOPS):
-                        if tone in (2, 3, 4):
-                            continue
-                        names = [n for n in names if n not in ("e2", "e3", "e4")]
+                    if rime.endswith(STOPS) and tone in (2, 3, 4):
+                        continue
                     body = [f"{cls(self.start[n] for n in names)}' lookup {accept}", f"{cls(groups[rime])}'"]
                     for i, (char, kind) in enumerate(zip(typed, kinds)):
                         applied = tone if i == tone_index(rime) else 0

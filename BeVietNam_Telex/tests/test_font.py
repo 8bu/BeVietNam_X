@@ -1,5 +1,4 @@
 import random
-import re
 
 import pytest
 
@@ -73,11 +72,10 @@ def typings(plain, keys):
     seen = set()
     for typed in placements(plain, keys):
         tone = [typed.find(k, 1) for k, *_ in keys if k in TONES]
-        # "z" removes a tone, so it comes after one; "ww" is an escape; in "ooo" the last two
-        # "o" are together.
+        # "z" removes a tone, so it comes after one; "ww" is an escape.
         if "z" in typed and typed.index("z") < min(i for i in tone):
             continue
-        if "ww" in typed or re.search("o[sfrxjz]*o[sfrxjz]+o", typed):
+        if "ww" in typed:
             continue
         if typed not in seen:
             seen.add(typed)

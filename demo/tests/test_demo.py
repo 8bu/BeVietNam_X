@@ -201,6 +201,15 @@ def test_switch_keeps_own_text(page):
     assert page.locator("#typed").text_content() == "chao2 ban"
 
 
+def test_switch_keeps_typed_text_that_reads_like_an_example(page):
+    area = page.locator("textarea")
+    switch(page, "Telex")
+    area.fill("")
+    area.press_sequentially("Tieengs Vieetj cos daaus")
+    switch(page, "VNI")
+    assert area.input_value() == "Tieengs Vieetj cos daaus"
+
+
 def test_choice_is_remembered(page):
     switch(page, "Telex")
     page.reload()

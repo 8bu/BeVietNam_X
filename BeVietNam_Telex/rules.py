@@ -100,22 +100,29 @@ class Telex(Engine):
         rules.append(f"sub {cls(self.of(self.typed, 'w'))}' lookup {to_key}")
         self.stage("classify", rules)
 
-    def oo_tails(self, tone: str) -> list[str]:
-        """What follows the "oo" of an "oo" rime: its coda, maybe after tone keys, `tone`."""
+    def oo_tails(self, tone: str, room: int = GAP) -> list[str]:
+        """What follows the "oo" of an "oo" rime: its coda, maybe after up to `room` tone keys."""
         c, n, g = (cls(self.glyph(x) for x in both(letter)) for letter in "cng")
-        gaps = ["", f"{tone} ", f"{tone} {tone} "]
-        return [f"{a}{c}" for a in gaps] + [f"{a}{n} {b}{g}" for a in gaps for b in gaps]
+        gap = lambda count: f"{tone} " * count
+        return [f"{gap(a)}{c}" for a in range(room + 1)] + [
+            f"{gap(a)}{n} {gap(b)}{g}" for a in range(room + 1) for b in range(room + 1 - a)
+        ]
 
     def double_o(self) -> None:
         """In "ooo" + coda the second "o" is consumed and the third is a letter."""
         consume = self.single("oo_use", {self.key[o]: self.used[o] for o in "oO"})
         letter = self.single("oo_letter", {self.esc[o]: self.typed[o] for o in "oO"})
-        o_key, o_esc = cls(self.of(self.key, "o")), cls(self.of(self.esc, "o"))
+        o_key, o_esc, o_typed = (cls(self.of(stand_ins, "o")) for stand_ins in (self.key, self.esc, self.typed))
+        tone_key = cls(self.of(self.key, "sfrxjz"))
         tone = cls([*self.of(self.key, "sfrxjz"), *self.of(self.esc, "sfrxjz")])
-        self.stage(
-            "double_oo_rime",
-            [f"sub {o_key}' lookup {consume} {o_esc}' lookup {letter} {tail}" for tail in self.oo_tails(tone)],
-        )
+        rules = [f"sub {o_key}' lookup {consume} {o_esc}' lookup {letter} {tail}" for tail in self.oo_tails(tone)]
+        # Tone keys before the third "o": it is a plain letter already.
+        rules += [
+            f"sub {o_key}' lookup {consume} {f'{tone_key} ' * between}{o_typed} {tail}"
+            for between in range(1, GAP + 1)
+            for tail in self.oo_tails(tone, GAP - between)
+        ]
+        self.stage("double_oo_rime", rules)
 
     def w_stages(self, use: str) -> None:
         marks = ["w", "W"]
@@ -155,6 +162,12 @@ class Telex(Engine):
         # What is left of "w": "ww" is an ordinary "w", and a lone one is "ư".
         w_key, w_esc = cls(self.of(self.key, "w")), cls(self.of(self.esc, "w"))
         rules = [f"ignore sub {w_key}' {w_esc} {w_esc}"]
+        # Not in a run with a digit, a Vietnamese letter or a mark: it stays as typed.
+        ascii_letters = {self.glyph(c) for c in self.letters}
+        foreign = cls([*(self.hold.get(g, g) for g in self.real if g not in ascii_letters), *self.digits])
+        in_run = cls([*self.run_glyphs(), *self.digits])
+        for gap in self.gaps(0, in_run):
+            rules += [f"ignore sub {foreign} {gap}{w_key}' {w_esc}", f"ignore sub {w_key}' {w_esc} {gap}{foreign}"]
         rules += [f"sub {self.key[k]}' {self.esc[e]}' by {self.plain_w[e]}" for k in marks for e in marks]
         self.stage("plain_w", rules)
         lone = self.single("horned", {self.key[w]: self.horned[w] for w in marks})
