@@ -2,22 +2,22 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BeVietNam VNI · Vietnamese font experiments</title>
-<meta name="description" content="Vietnamese font experiments. Type Vietnamese by changing the font: BeVietNam VNI and BeVietNam Telex show VNI or Telex keys as accented Vietnamese, with no input method to install.">
+<title>BeVietNam IM BeVNI · Vietnamese font experiments</title>
+<meta name="description" content="Vietnamese font experiments. Type Vietnamese by changing the font: BeVietNam IM BeVNI and BeVietNam IM BeTelex show VNI or Telex keys as accented Vietnamese, with no input method to install.">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" type="image/svg+xml" href="mark.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="basecoat.css">
 <style>
-@font-face { font-family: "BeVietNam VNI"; font-display: block;
-  src: url(BeVietNam_VNI-Regular.woff2) format("woff2"), url(BeVietNam_VNI-Regular.ttf) format("truetype"); }
-@font-face { font-family: "BeVietNam Telex"; font-display: block;
-  src: url(BeVietNam_Telex-Regular.woff2) format("woff2"), url(BeVietNam_Telex-Regular.ttf) format("truetype"); }
+@font-face { font-family: "BeVietNam IM BeVNI"; font-display: block;
+  src: url(BeVietNam_IM_BeVNI-Regular.woff2) format("woff2"), url(BeVietNam_IM_BeVNI-Regular.ttf) format("truetype"); }
+@font-face { font-family: "BeVietNam IM BeTelex"; font-display: block;
+  src: url(BeVietNam_IM_BeTelex-Regular.woff2) format("woff2"), url(BeVietNam_IM_BeTelex-Regular.ttf) format("truetype"); }
 @font-face { font-family: "Be Vietnam Pro Plain"; font-display: block;
   src: url(BeVietnamPro-Regular.ttf) format("truetype"); }
 :root { --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --im: "BeVietNam VNI", sans-serif; --plain: "Be Vietnam Pro Plain", sans-serif; }
-:root[data-method="telex"] { --im: "BeVietNam Telex", sans-serif; }
+  --im: "BeVietNam IM BeVNI", sans-serif; --plain: "Be Vietnam Pro Plain", sans-serif; }
+:root[data-method="telex"] { --im: "BeVietNam IM BeTelex", sans-serif; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { margin: 0; background: #fff; font: 14px/1.6 system-ui, sans-serif; }
 #page { box-sizing: border-box; max-width: 752px; margin: 0 auto;
@@ -28,8 +28,15 @@ body { margin: 0; background: #fff; font: 14px/1.6 system-ui, sans-serif; }
 header { display: flex; align-items: center; gap: 8px; margin-bottom: 32px; }
 #brand { margin-right: auto; }
 h1 { margin: 0; }
-h1 img { display: block; height: 30px; }
+h1 img { display: block; height: 36px; }
 #tagline { margin: 4px 0 0; color: var(--muted-foreground); font: 11px/1.3 var(--plain); white-space: nowrap; }
+
+/* One numbered section per font family. */
+main { display: flex; flex-direction: column; gap: 40px; }
+h2 { margin: 0; font: 600 16px/1.4 var(--plain); }
+.intro { margin: 2px 0 12px; color: var(--muted-foreground); font-size: 13px; }
+.soon { display: grid; place-items: center; min-height: 96px; border: 1px dashed var(--border);
+  border-radius: calc(var(--radius) * 1.6); color: var(--muted-foreground); font-size: 12px; }
 
 /* What the font makes of the keys, and the keys: one unit. */
 #type { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: calc(var(--radius) * 1.6); }
@@ -64,7 +71,7 @@ svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width:
 #github svg { fill: currentColor; stroke: none; }
 
 #typed { max-height: 120px; padding: 0 16px 10px; color: var(--muted-foreground); font: 14px/1.6 var(--plain); }
-#phrases { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 40px; }
+#phrases { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 24px; }
 #phrases button { height: 34px; border-radius: 999px; font: 14px/1.6 var(--im); }
 
 #keys { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding-top: 16px; border-top: 1px solid var(--border);
@@ -76,17 +83,18 @@ footer a { color: inherit; }
 
 @media (max-width: 720px) {
   header { gap: 6px; margin-bottom: 16px; }
-  h1 img { height: 27px; }
+  h1 img { height: 30px; }
   textarea { font-size: 32px; }
 }
 /* Phones: GitHub is its mark. */
 @media (max-width: 480px) {
   #github { width: 32px; padding: 0; }
   #github span { display: none; }
+  #family { flex-basis: 100%; }
 }
 /* Above a phone's keyboard the two texts are all that is needed. --visible is set by the script. */
 body.typing #page { padding-top: 8px; }
-body.typing header { display: none; }
+body.typing header, body.typing #im > h2, body.typing #im > .intro { display: none; }
 body.typing #type { max-height: calc(var(--visible) - 16px); }
 body.typing textarea { flex: 0 1 auto; min-height: 60px; max-height: none; }
 body.typing #preview { flex: none; }
@@ -105,33 +113,47 @@ body.typing #typed { max-height: calc(var(--visible) * 0.2); }
     <a class="btn" data-size="sm" id="credit" href="https://8bu.dev" target="_blank" rel="noopener">by 8bu.dev</a>
   </header>
   <main>
-    <section id="type" aria-label="Try the font">
-      <div class="label" id="bar">
-        <div id="method" role="group" aria-label="Input method">
-          <button type="button" class="btn" data-variant="ghost" data-size="sm" value="vni">VNI</button>
-          <button type="button" class="btn" data-variant="ghost" data-size="sm" value="telex">Telex</button>
+    <section id="im" aria-labelledby="im-title">
+      <h2 id="im-title">1. BeVietNam IM family</h2>
+      <p class="intro">Type VNI or Telex keys; the font shows Vietnamese.</p>
+      <section id="type" aria-label="Try the font">
+        <div class="label" id="bar">
+          <div id="method" role="group" aria-label="Input method">
+            <button type="button" class="btn" data-variant="ghost" data-size="sm" value="vni">VNI</button>
+            <button type="button" class="btn" data-variant="ghost" data-size="sm" value="telex">Telex</button>
+          </div>
+          <div id="notice" role="status">
+            <span id="message"></span>
+            <button type="button" class="btn" data-variant="ghost" data-size="sm" id="act" hidden></button>
+            <button type="button" class="btn" data-variant="ghost" data-size="sm" id="dismiss" aria-label="Dismiss" hidden>×</button>
+          </div>
+          <button type="button" class="btn" data-variant="ghost" data-size="sm" id="clear">Clear</button></div>
+        <textarea id="text" lang="vi" rows="1" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+        <div id="preview">
+          <div class="label" id="typed-label">Keys typed</div>
+          <div id="typed" lang="vi" role="region" aria-labelledby="typed-label" tabindex="0"></div>
         </div>
-        <div id="notice" role="status">
-          <span id="message"></span>
-          <button type="button" class="btn" data-variant="ghost" data-size="sm" id="act" hidden></button>
-          <button type="button" class="btn" data-variant="ghost" data-size="sm" id="dismiss" aria-label="Dismiss" hidden>×</button>
-        </div>
-        <button type="button" class="btn" data-variant="ghost" data-size="sm" id="clear">Clear</button></div>
-      <textarea id="text" lang="vi" rows="1" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
-      <div id="preview">
-        <div class="label" id="typed-label">Keys typed</div>
-        <div id="typed" lang="vi" role="region" aria-labelledby="typed-label" tabindex="0"></div>
+      </section>
+      <div id="get" role="group" aria-label="Get the font">
+        <span id="family"></span>
+        <a class="btn" data-variant="outline" data-size="sm" id="ttf" download><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.500v7.500M4.500 7 8 10.500 11.500 7M3 13.500h10"/></svg>TTF</a>
+        <a class="btn" data-variant="outline" data-size="sm" id="woff2" download><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.500v7.500M4.500 7 8 10.500 11.500 7M3 13.500h10"/></svg>WOFF2</a>
+        <button type="button" class="btn" data-variant="outline" data-size="sm" id="css" aria-label="Copy CSS"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.500 5.500h8v8h-8zM10.500 5.500v-3h-8v8h3"/></svg><span>CSS</span></button>
       </div>
+      <div id="phrases" role="group" aria-label="Example phrases"></div>
+      <p id="keys"></p>
+      <p class="note" id="note"></p>
     </section>
-    <div id="get" role="group" aria-label="Get the font">
-      <span id="family"></span>
-      <a class="btn" data-variant="outline" data-size="sm" id="ttf" download><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.500v7.500M4.500 7 8 10.500 11.500 7M3 13.500h10"/></svg>TTF</a>
-      <a class="btn" data-variant="outline" data-size="sm" id="woff2" download><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.500v7.500M4.500 7 8 10.500 11.500 7M3 13.500h10"/></svg>WOFF2</a>
-      <button type="button" class="btn" data-variant="outline" data-size="sm" id="css" aria-label="Copy CSS"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.500 5.500h8v8h-8zM10.500 5.500v-3h-8v8h3"/></svg><span>CSS</span></button>
-    </div>
-    <div id="phrases" role="group" aria-label="Example phrases"></div>
-    <p id="keys"></p>
-    <p class="note" id="note"></p>
+    <section id="chat" aria-labelledby="chat-title">
+      <h2 id="chat-title">2. BeVietNam Chat</h2>
+      <p class="intro">Turns chat slang into standard Vietnamese.</p>
+      <div class="soon">Coming soon</div>
+    </section>
+    <section id="yahoo" aria-labelledby="yahoo-title">
+      <h2 id="yahoo-title">3. BeVietNam Yahoo</h2>
+      <p class="intro">Decodes the Y2K Yahoo teencode of the 8x/9x generation into standard Vietnamese.</p>
+      <div class="soon">Coming soon</div>
+    </section>
   </main>
   <footer><a href="MIT.txt">Code: MIT</a> · <a href="OFL.txt">Fonts: OFL 1.1</a> · <a href="LICENSE.md">Notices</a> · <a href="https://github.com/bettergui/BeVietnamPro">Be Vietnam Pro</a></footer>
 </div>
@@ -195,6 +217,8 @@ text.addEventListener("input", (event) => {
 const METHODS = {
   vni: {
     name: "VNI",
+    family: "BeVietNam IM BeVNI",
+    file: "BeVietNam_IM_BeVNI-Regular",
     note: "Type a key twice to keep the digit.",
     keys: [["1", "sắc"], ["2", "huyền"], ["3", "hỏi"], ["4", "ngã"], ["5", "nặng"],
       ["6", "â ê ô"], ["7", "ơ ư"], ["8", "ă"], ["9", "đ"], ["0", "no tone"]],
@@ -209,6 +233,8 @@ const METHODS = {
   },
   telex: {
     name: "Telex",
+    family: "BeVietNam IM BeTelex",
+    file: "BeVietNam_IM_BeTelex-Regular",
     note: "Type a key twice to keep the letter.",
     keys: [["s", "sắc"], ["f", "huyền"], ["r", "hỏi"], ["x", "ngã"], ["j", "nặng"],
       ["aa ee oo", "â ê ô"], ["ow uw", "ơ ư"], ["aw", "ă"], ["w", "ư"], ["dd", "đ"], ["z", "no tone"]],
@@ -230,11 +256,11 @@ const track = (event) => window.posthog?.capture(event, { method });
 // turns into its counterpart; typed text stays, even if it reads like an example.
 function use(id) {
   method = id;
-  const { name, note, keys, examples } = METHODS[id];
+  const { name, family, file, note, keys, examples } = METHODS[id];
   document.documentElement.dataset.method = id;
-  document.title = `BeVietNam ${name} · Vietnamese font experiments`;
+  document.title = `${family} · Vietnamese font experiments`;
   text.setAttribute("aria-label", `Type ${name} here`);
-  for (const format of ["ttf", "woff2"]) document.getElementById(format).href = `BeVietNam_${name}-Regular.${format}`;
+  for (const format of ["ttf", "woff2"]) document.getElementById(format).href = `${file}.${format}`;
   for (const button of document.querySelectorAll("#method button"))
     button.setAttribute("aria-pressed", button.value === id);
   document.getElementById("keys").replaceChildren(...keys.map(([key, means]) => {
@@ -261,7 +287,7 @@ function use(id) {
   }));
   set(picked < 0 ? text.value : examples[picked], picked);
   document.fonts.ready.then(grow);  // the other font may still be loading
-  document.getElementById("family").textContent = `BeVietNam ${name}`;
+  document.getElementById("family").textContent = family;
 }
 // A method chosen by hand is remembered, and detection only hints for the rest of the session.
 function choose(id) {
@@ -285,7 +311,7 @@ const ENGLISH = new Set(/*english*/.split(" "));  // English words that are Tele
 let loading;
 const fonts = () => loading ??= Promise.all(["--im", "--plain"].flatMap((name) => name === "--plain"
   ? [document.fonts.load(`100px ${PLAIN}`)]
-  : Object.values(METHODS).map((m) => document.fonts.load(`100px "BeVietNam ${m.name}"`))));
+  : Object.values(METHODS).map((m) => document.fonts.load(`100px "${m.family}"`))));
 const PLAIN = '"Be Vietnam Pro Plain"';
 const ruler = document.createElement("span");
 ruler.setAttribute("aria-hidden", "true");
@@ -302,7 +328,7 @@ function width(family, word) {
   }
   return widths.get(key);
 }
-const converts = (id, word) => width(PLAIN, word) - width(`"BeVietNam ${METHODS[id].name}"`, word) > 10;
+const converts = (id, word) => width(PLAIN, word) - width(`"${METHODS[id].family}"`, word) > 10;
 // Clear evidence for a method. One letter and all capitals are codes ("A4"), so is a "0".
 function typedIn(id, word) {
   const letters = word.replace(/\d/g, "");
@@ -367,9 +393,9 @@ track("$pageview");
 const CDN = /*cdn*/;
 // The style that puts the selected font on a page.
 function css() {
-  const { name, examples } = METHODS[method], family = `BeVietNam ${name}`, type = `bevietnam-${method}`;
+  const { family, file, examples } = METHODS[method], type = family.toLowerCase().replaceAll(" ", "-");
   return `/* <p class="${type}">${examples[0]}</p> */
-@font-face { font-family: "${family}"; src: url("${CDN}BeVietNam_${name}-Regular.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "${family}"; src: url("${CDN}${file}.woff2") format("woff2"); font-display: block; }
 .${type} { font-family: "${family}", sans-serif; }
 `;
 }

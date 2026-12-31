@@ -1,10 +1,10 @@
-# BeVietNam VNI: spec
+# BeVietNam IM BeVNI: spec
 
 Source: [BRIEF.md](../BRIEF.md). Order of work: **VNI first**, Telex second. This document covers VNI.
 
 ## Decisions
 
-- One font file per typing method: `BeVietNam_VNI-Regular.ttf` and `.woff2`. Internal family name: `BeVietNam VNI`. The `.tff` ending is branding only.
+- One font file per typing method: `BeVietNam_IM_BeVNI-Regular.ttf` and `.woff2`. Internal family name: `BeVietNam IM BeVNI`. The `.tff` ending is branding only.
 - Convert a run only when the result is a valid Vietnamese syllable. All other text renders unchanged.
 - A key typed twice stays literal, anywhere in the word: the first one hides, the second one shows (`a11` renders `a1`, `d99` renders `d9`, `cha22o` renders `cha2o`, `d99ang` renders `d9ang`). The digits right after it show too.
 - Traditional tone placement (`hòa`, `thúy`, `khỏe`; but `hoàn`, `thuở`), as the Unikey default.

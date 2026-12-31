@@ -1,13 +1,13 @@
-# BeVietNam Telex: spec
+# BeVietNam IM BeTelex: spec
 
 The second package. The decisions of the VNI spec apply (valid Vietnamese syllables only, traditional tone placement, shaping only, Regular weight, consumed keys ligate, coda rules, word boundaries, upper and lower case). This file gives only the Telex keys.
 
 ## Layout of the monorepo
 
-- `BeVietNam_VNI/` (renamed from `BeVietNam_IM/`) and `BeVietNam_Telex/`: one package each, with its spec, its rules, its reference function and its tests.
+- `BeVietNam_VNI/` and `BeVietNam_Telex/`: one package each, with its spec, its rules, its reference function and its tests.
 - `shared/`: syllable table, vendored base font, and build or test code that both packages use. No copy of the same code in both packages.
 - `demo/`: one demo page for both, with a small VNI / Telex switch. The design stays as it is now.
-- Font: `BeVietNam_Telex-Regular.ttf` and `.woff2`, family name `BeVietNam Telex`.
+- Font: `BeVietNam_IM_BeTelex-Regular.ttf` and `.woff2`, family name `BeVietNam IM BeTelex`.
 
 ## Keys
 

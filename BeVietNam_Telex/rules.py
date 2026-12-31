@@ -1,4 +1,4 @@
-"""BeVietNam Telex: the letter keys.
+"""BeVietNam IM BeTelex: the letter keys.
 
 A letter is a key only where it can have an effect: a tone letter after a vowel, a
 second "a", "e" or "o" anywhere later in the run, a second "d" in a run that starts
@@ -14,8 +14,8 @@ from pathlib import Path
 
 from shared.fontbuild import GAP, Engine, build_font, cls, one
 
-FAMILY = "BeVietNam Telex"
-NAME = "BeVietNam_Telex-Regular"
+FAMILY = "BeVietNam IM BeTelex"
+NAME = "BeVietNam_IM_BeTelex-Regular"
 
 TONE_LETTERS = {"s": "1", "f": "2", "r": "3", "x": "4", "j": "5"}
 DOUBLED = {"a": "6", "e": "6", "o": "6", "d": "9"}  # letter -> modifier it is, typed twice

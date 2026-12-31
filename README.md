@@ -7,8 +7,15 @@ stays as typed. The fonts are derived from [Be Vietnam Pro](https://github.com/b
 
 | Package | Font | Example |
 | :--- | :--- | :--- |
-| [BeVietNam_VNI](BeVietNam_VNI/README.md) | BeVietNam VNI | `Xin chao2 tam5 biet65` |
-| [BeVietNam_Telex](BeVietNam_Telex/README.md) | BeVietNam Telex | `Xin chaof tamj bieetj` |
+| [BeVietNam_VNI](BeVietNam_VNI/README.md) | BeVietNam IM BeVNI | `Xin chao2 tam5 biet65` |
+| [BeVietNam_Telex](BeVietNam_Telex/README.md) | BeVietNam IM BeTelex | `Xin chaof tamj bieetj` |
+
+Planned, not built yet:
+
+| Font | What it does |
+| :--- | :--- |
+| BeVietNam Chat | Turns chat slang into standard Vietnamese |
+| BeVietNam Yahoo | Decodes the Y2K Yahoo teencode of the 8x/9x generation into standard Vietnamese |
 
 ## Build
 
@@ -54,7 +61,7 @@ uv run pytest -n 4
 | `shared/testing.py`, `shared/*_tests.py` | Test tools and the tests that every font passes |
 | `shared/vendor/` | The vendored base font |
 | `demo/` | The demo page and its test. The build copies the page, the logos and the styles into `dist/` |
-| `demo/logo/` | Wordmark, favicon and `logo.html` (the four logo variants side by side), drawn by `demo/make_logo.py`, which names the chosen one |
+| `demo/logo/` | Wordmark and favicon, drawn by `demo/make_logo.py` |
 | `demo/vendor/basecoat/` | Page styles, written by `scripts/vendor-ui.sh` (needs Node) |
 
 ## Licence

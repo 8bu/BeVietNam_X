@@ -38,7 +38,7 @@ def open_page(browser, site, **options):
     context = browser.new_context(**options)
     page = context.new_page()
     page.goto(site)
-    for family in ('"BeVietNam VNI"', '"BeVietNam Telex"', PLAIN):
+    for family in ('"BeVietNam IM BeVNI"', '"BeVietNam IM BeTelex"', PLAIN):
         assert page.evaluate("f => document.fonts.load(`24px ${f}`).then(faces => faces.length)", family) == 1
     page.add_style_tag(content="textarea { caret-color: transparent } #type { border-color: var(--border) !important }")
     return page
@@ -178,7 +178,7 @@ def test_switch_to_telex(page, font_path):
     assert area.input_value() == "Xin chaof tamj bieetj"  # the untouched example follows
     for label in ("TTF", "WOFF2"):
         href = page.get_by_role("link", name=label, exact=True).get_attribute("href")
-        built = font_path.parent / f"BeVietNam_Telex-Regular.{label.lower()}"
+        built = font_path.parent / f"BeVietNam_IM_BeTelex-Regular.{label.lower()}"
         assert page.request.get(page.url + href).body() == built.read_bytes()
     expected = picture_of_unicode(page, "trường")
     area.fill("")
@@ -190,7 +190,7 @@ def test_switch_to_telex(page, font_path):
     switch(page, "VNI")
     assert page.get_by_label("Type VNI here").count() == 1
     assert area.input_value() == "Truong72 D9ai5 ho5c"
-    assert page.get_by_role("link", name="TTF").get_attribute("href") == "BeVietNam_VNI-Regular.ttf"
+    assert page.get_by_role("link", name="TTF").get_attribute("href") == "BeVietNam_IM_BeVNI-Regular.ttf"
 
 
 def test_switch_keeps_own_text(page):
@@ -256,8 +256,8 @@ def test_copy_css(page, clipboard):
         page.get_by_role("button", name="Copy CSS").click()
         css = page.evaluate("window.copied")
         # Nothing is published, so the URL is the file beside the style.
-        assert f'src: url("BeVietNam_{name}-Regular.woff2")' in css
-        assert f'@font-face {{ font-family: "BeVietNam {name}"' in css and f".bevietnam-{method} {{" in css
+        assert f'src: url("BeVietNam_IM_Be{name}-Regular.woff2")' in css
+        assert f'@font-face {{ font-family: "BeVietNam IM Be{name}"' in css and f".bevietnam-im-be{method} {{" in css
 
 
 def test_analytics_on_the_deployed_host_only(page, browser, font_path):

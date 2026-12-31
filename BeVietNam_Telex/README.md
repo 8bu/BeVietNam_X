@@ -1,8 +1,8 @@
-# BeVietNam Telex
+# BeVietNam IM BeTelex
 
 Be Vietnam Pro that renders Telex typing as Vietnamese: `Xin chaof tamj bieetj` shows as
 `Xin chào tạm biệt`. The keys are in [SPEC.md](SPEC.md). Build and tests are at the
-[root](../README.md). Font: `dist/BeVietNam_Telex-Regular.ttf` and `.woff2`.
+[root](../README.md). Font: `dist/BeVietNam_IM_BeTelex-Regular.ttf` and `.woff2`.
 
 | File | Content |
 | :--- | :--- |

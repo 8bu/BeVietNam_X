@@ -1,10 +1,10 @@
-# BeVietNam VNI
+# BeVietNam IM BeVNI
 
 Be Vietnam Pro that renders VNI typing as Vietnamese: `Xin chao2 tam5 biet65` shows as
 `Xin chào tạm biệt`. The conversion is in OpenType shaping only. Only unaccented ASCII letters
 convert: `Viê5t` stays as typed. See [SPEC.md](SPEC.md).
 
-Build, demo and tests are at the [root](../README.md). Font: `dist/BeVietNam_VNI-Regular.ttf`
+Build, demo and tests are at the [root](../README.md). Font: `dist/BeVietNam_IM_BeVNI-Regular.ttf`
 and `.woff2`.
 
 | File | Content |

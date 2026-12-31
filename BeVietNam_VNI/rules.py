@@ -1,4 +1,4 @@
-"""BeVietNam VNI: the digit keys.
+"""BeVietNam IM BeVNI: the digit keys.
 
 A digit after a letter is a key, and a doubled digit is an escape.
 """
@@ -7,8 +7,8 @@ from pathlib import Path
 
 from shared.fontbuild import GAP, MODIFIERS, Engine, build_font, cls
 
-FAMILY = "BeVietNam VNI"
-NAME = "BeVietNam_VNI-Regular"
+FAMILY = "BeVietNam IM BeVNI"
+NAME = "BeVietNam_IM_BeVNI-Regular"
 DIGITS = "0123456789"
 
 
