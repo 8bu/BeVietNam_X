@@ -1,6 +1,7 @@
 """Draw the logo of the demo page, as paths, from Be Vietnam Pro Bold.
 
-A plain wordmark for the header and the letter "â" on a square for the favicon, also as PNG.
+The wordmark for the header, "BeVietNam X" with the X on a yellow block, and a yellow "â" on a black
+square for the favicon, also as PNG.
 Run `uv run python demo/make_logo.py`.
 """
 
@@ -16,6 +17,7 @@ HERE = Path(__file__).parent
 BASE = HERE / "vendor" / "logo-font" / "BeVietnamPro-Bold.ttf"
 OUT = HERE / "logo"
 INK = "#18181b"
+YELLOW = "#facc15"
 
 font = TTFont(BASE)
 glyphs, cmap = font.getGlyphSet(), font.getBestCmap()
@@ -41,7 +43,15 @@ def svg(width: float, height: float, label: str, body: str) -> str:
 def wordmark() -> str:
     # The box runs from the ascenders to the descenders, so the word needs no padding.
     name, end = path("BeVietNam", 0.04, 0, 34)
-    return svg(round(end + 1), 42, "BeVietNam", f'<path d="{name}" fill="{INK}"/>')
+    block = round(end) + 8  # the space
+    x, x_end = path("X", 0.04, block + 6, 34)
+    width = round(x_end + 6)
+    return svg(
+        width, 42, "BeVietNam X",
+        f'<path d="{name}" fill="{INK}"/>'
+        f'<rect x="{block}" width="{width - block}" height="42" rx="6" fill="{YELLOW}"/>'
+        f'<path d="{x}" fill="{INK}"/>',
+    )
 
 
 def mark() -> str:
@@ -53,9 +63,9 @@ def mark() -> str:
     scale = 0.063
     letter, _ = path("â", scale, 32 - scale * (x0 + x1) / 2, 32 + scale * (y0 + y1) / 2)
     return svg(
-        64, 64, "BeVietNam",
+        64, 64, "BeVietNam X",
         f'<rect width="64" height="64" rx="12" fill="{INK}"/>'
-        f'<path d="{letter}" fill="#fff"/>',
+        f'<path d="{letter}" fill="{YELLOW}"/>',
     )
 
 

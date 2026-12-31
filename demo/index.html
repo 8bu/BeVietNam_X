@@ -28,16 +28,23 @@ body { margin: 0; background: #fff; font: 14px/1.6 system-ui, sans-serif; }
 header { display: flex; align-items: center; gap: 8px; margin-bottom: 32px; }
 h1 { margin: 0 auto 0 0; }
 h1 img { display: block; height: 26px; }
-#method { display: flex; gap: 2px; margin-right: 8px; padding: 2px; border: 1px solid var(--border);
-  border-radius: var(--radius); }
-#method button { height: 24px; }
-#method [aria-pressed="true"] { background: var(--muted); }
 
 /* What the font makes of the keys, and the keys: one unit. */
 #type { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: calc(var(--radius) * 1.6); }
 #type:focus-within { border-color: var(--ring); }
 .label { display: flex; align-items: center; justify-content: space-between; min-height: 28px; padding: 4px 8px 0 16px;
   color: var(--muted-foreground); font-size: 12px; }
+/* The top row of the box: the method switch, what detection says, Clear. */
+#bar { gap: 6px; padding: 6px 8px 0; }
+#bar .btn { padding-inline: 6px; }
+#method { display: flex; gap: 2px; padding: 2px; border: 1px solid var(--border); border-radius: var(--radius); }
+#method button { height: 24px; }
+#method [aria-pressed="true"] { background: var(--muted); }
+#notice { display: flex; flex: 1; flex-wrap: wrap; align-items: center; justify-content: flex-end; column-gap: 4px; }
+#notice button { height: 24px; }
+#notice #dismiss { width: 24px; padding: 0; }
+#notice #act { color: var(--foreground); text-decoration: underline; }
+#notice [hidden] { display: none; }
 textarea, #typed { box-sizing: border-box; width: 100%; margin: 0; overflow: auto; letter-spacing: normal;
   white-space: pre-wrap; overflow-wrap: anywhere; }
 textarea { flex: none; display: block; resize: none; border: 0; outline: 0; min-height: 3.2em; max-height: 60vh;
@@ -68,14 +75,10 @@ footer a { color: inherit; }
 @media (max-width: 720px) {
   header { gap: 6px; margin-bottom: 16px; }
   h1 img { height: 22px; }
-  #method { margin-right: 0; }
   textarea { font-size: 32px; }
 }
-/* Phones: the switch takes a row of its own, and GitHub is its mark. */
+/* Phones: GitHub is its mark. */
 @media (max-width: 480px) {
-  header { flex-wrap: wrap; }
-  #method { order: 1; flex: 1 0 100%; }
-  #method button { flex: 1; }
   #github { width: 32px; padding: 0; }
   #github span { display: none; }
 }
@@ -90,11 +93,7 @@ body.typing #typed { max-height: calc(var(--visible) * 0.2); }
 
 <div id="page">
   <header>
-    <h1><img src="wordmark.svg" alt="BeVietNam"></h1>
-    <div id="method" role="group" aria-label="Input method">
-      <button type="button" class="btn" data-variant="ghost" data-size="sm" value="vni">VNI</button>
-      <button type="button" class="btn" data-variant="ghost" data-size="sm" value="telex">Telex</button>
-    </div>
+    <h1><img src="wordmark.svg" alt="BeVietNam X"></h1>
     <a class="btn" data-variant="outline" data-size="sm" id="github" href="https://github.com/8bu/BeVietNam_X" target="_blank" rel="noopener" aria-label="BeVietNam_X on GitHub">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.580 0 0 3.580 0 8c0 3.540 2.290 6.530 5.470 7.590.400.070.550-.170.550-.380 0-.190-.010-.820-.010-1.490-2.010.370-2.530-.490-2.690-.940-.090-.230-.480-.940-.820-1.130-.280-.150-.680-.520-.010-.530.630-.010 1.080.580 1.230.820.720 1.210 1.870.870 2.330.660.070-.520.280-.870.510-1.070-1.780-.200-3.640-.890-3.640-3.950 0-.870.310-1.590.820-2.150-.080-.200-.360-1.020.080-2.120 0 0 .670-.210 2.200.820.640-.180 1.320-.270 2-.270s1.360.090 2 .270c1.530-1.040 2.200-.820 2.200-.820.440 1.100.160 1.920.080 2.120.510.560.820 1.270.820 2.150 0 3.070-1.870 3.750-3.650 3.950.290.250.540.730.540 1.480 0 1.070-.010 1.930-.010 2.200 0 .210.150.460.550.380A8.010 8.010 0 0 0 16 8c0-4.420-3.580-8-8-8z"/></svg><span>GitHub</span>
     </a>
@@ -102,7 +101,16 @@ body.typing #typed { max-height: calc(var(--visible) * 0.2); }
   </header>
   <main>
     <section id="type" aria-label="Try the font">
-      <div class="label"><label for="text" id="hint"></label>
+      <div class="label" id="bar">
+        <div id="method" role="group" aria-label="Input method">
+          <button type="button" class="btn" data-variant="ghost" data-size="sm" value="vni">VNI</button>
+          <button type="button" class="btn" data-variant="ghost" data-size="sm" value="telex">Telex</button>
+        </div>
+        <div id="notice" role="status">
+          <span id="message"></span>
+          <button type="button" class="btn" data-variant="ghost" data-size="sm" id="act" hidden></button>
+          <button type="button" class="btn" data-variant="ghost" data-size="sm" id="dismiss" aria-label="Dismiss" hidden>×</button>
+        </div>
         <button type="button" class="btn" data-variant="ghost" data-size="sm" id="clear">Clear</button></div>
       <textarea id="text" lang="vi" rows="1" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
       <div id="preview">
@@ -147,6 +155,7 @@ if (location.hostname === "8bu.dev") {
 
 <script>
 // Nothing here converts text: the fonts do that, and the keys are copied unchanged below.
+// Detection of the input method only chooses which font shows them.
 const text = document.getElementById("text"), typed = document.getElementById("typed");
 
 function grow() {
@@ -167,12 +176,14 @@ function mirror() {
 let picked = 0;
 function set(value, example = -1) {
   picked = example;
-  text.value = value;
+  if (text.value !== value) text.value = value;  // assigning moves the caret
   mirror();
 }
-text.addEventListener("input", () => {
+text.addEventListener("input", (event) => {
   picked = -1;
   mirror();
+  const pasted = event.inputType?.startsWith("insertFrom");
+  fonts().then(() => detect(pasted));
 });
 
 // Everything that differs between the input methods. The examples say the same in both.
@@ -217,7 +228,7 @@ function use(id) {
   const { name, note, keys, examples } = METHODS[id];
   document.documentElement.dataset.method = id;
   document.title = `BeVietNam ${name}: type Vietnamese with a font`;
-  document.getElementById("hint").textContent = `Type ${name} here`;
+  text.setAttribute("aria-label", `Type ${name} here`);
   for (const format of ["ttf", "woff2"]) document.getElementById(format).href = `BeVietNam_${name}-Regular.${format}`;
   for (const button of document.querySelectorAll("#method button"))
     button.setAttribute("aria-pressed", button.value === id);
@@ -247,13 +258,101 @@ function use(id) {
   document.fonts.ready.then(grow);  // the other font may still be loading
   document.getElementById("family").textContent = `BeVietNam ${name}`;
 }
-for (const button of document.querySelectorAll("#method button")) {
-  button.addEventListener("pointerdown", (event) => event.preventDefault());  // the keyboard stays open
-  button.addEventListener("click", () => {
-    use(button.value);
-    try { localStorage.setItem("method", method); } catch {}  // storage may be blocked
-  });
+// A method chosen by hand is remembered, and detection only hints for the rest of the session.
+function choose(id) {
+  use(id);
+  say();
+  try {  // storage may be blocked
+    localStorage.setItem("method", id);
+    sessionStorage.setItem("chosen", "1");
+  } catch {}
+  chosen = true;
 }
+let chosen = false;
+try { chosen = sessionStorage.getItem("chosen") === "1"; } catch {}
+for (const button of document.querySelectorAll("#method button"))
+  button.addEventListener("click", () => choose(button.value));
+
+// Detection. Whether a word is one of a method's is asked of its font: keys that took effect
+// have no width of their own, so the word is narrower than in the plain font.
+const SYLLABLES = new Set(/*syllables*/.split(" "));  // every syllable, without any mark
+const ENGLISH = new Set(/*english*/.split(" "));  // English words that are Telex too: "car"
+let loading;
+const fonts = () => loading ??= Promise.all(["--im", "--plain"].flatMap((name) => name === "--plain"
+  ? [document.fonts.load(`100px ${PLAIN}`)]
+  : Object.values(METHODS).map((m) => document.fonts.load(`100px "BeVietNam ${m.name}"`))));
+const PLAIN = '"Be Vietnam Pro Plain"';
+const ruler = document.createElement("span");
+ruler.setAttribute("aria-hidden", "true");
+ruler.style.cssText = "position: absolute; top: 0; left: 0; visibility: hidden; white-space: pre; font-size: 100px";
+const widths = new Map();
+function width(family, word) {
+  const key = `${family} ${word}`;
+  if (!widths.has(key)) {
+    ruler.style.fontFamily = family;
+    ruler.textContent = word;
+    document.body.append(ruler);
+    widths.set(key, ruler.getBoundingClientRect().width);
+    ruler.remove();
+  }
+  return widths.get(key);
+}
+const converts = (id, word) => width(PLAIN, word) - width(`"BeVietNam ${METHODS[id].name}"`, word) > 10;
+// Clear evidence for a method. One letter and all capitals are codes ("A4"), so is a "0".
+function typedIn(id, word) {
+  const letters = word.replace(/\d/g, "");
+  if (letters.length < 2 || !/\p{Ll}/u.test(letters)) return false;
+  if (id === "vni" ? !/\d/.test(word) || /0|(\d)\1/.test(word)
+    : /\d/.test(word) || /([sfrxjzw])\1/i.test(word) || ENGLISH.has(word.toLowerCase())) return false;
+  return converts(id, word);
+}
+// A word that no Vietnamese text has: with one, the text is mixed or not Vietnamese.
+const foreign = (word) => word.length > 1 && !/\d/.test(word) && !SYLLABLES.has(word.toLowerCase())
+  && !ENGLISH.has(word.toLowerCase()) && !converts("telex", word);
+
+const message = document.getElementById("message"), act = document.getElementById("act"),
+  dismiss = document.getElementById("dismiss");
+const dismissed = new Set();  // methods whose hint was closed
+let notice = null;  // { to, from } after a switch, { to } for a hint
+function say(next = null) {
+  notice = next;
+  const name = next && METHODS[next.to].name;
+  message.textContent = next ? next.from ? `Switched to ${name}.` : `Looks like ${name}.` : "";
+  act.textContent = next ? next.from ? "Undo" : "Switch" : "";
+  act.hidden = dismiss.hidden = !next;
+}
+act.addEventListener("click", () => {
+  const { to, from } = notice;
+  if (from) dismissed.add(to);
+  choose(from ?? to);
+});
+dismiss.addEventListener("click", () => {
+  if (!notice.from) dismissed.add(notice.to);
+  say();
+});
+function detect(pasted) {
+  if (!text.value) return say();
+  const other = method === "vni" ? "telex" : "vni", caret = text.selectionStart;
+  let found = 0, mixed = false;
+  for (const { 0: word, index } of text.value.matchAll(/[\p{L}\p{M}\p{N}]+/gu)) {
+    if (!pasted && index < caret && caret <= index + word.length) continue;  // still being typed
+    if (typedIn(method, word)) { found = 0; break; }
+    if (typedIn(other, word)) found++;
+    else mixed ||= foreign(word);
+  }
+  if (!found) {
+    if (notice && !notice.from) say();
+  } else if (found > 1 && !mixed && !chosen) {
+    const from = method;
+    use(other);
+    say({ to: other, from });
+  } else if (!dismissed.has(other) && !(notice?.from && notice.to === method && found < 2)) {
+    say({ to: other });
+  }
+}
+// The box's buttons leave the keyboard open.
+for (const button of document.querySelectorAll("#bar button"))
+  button.addEventListener("pointerdown", (event) => event.preventDefault());
 let saved;
 try { saved = localStorage.getItem("method"); } catch {}
 use(Object.hasOwn(METHODS, saved) ? saved : "vni");
@@ -291,9 +390,9 @@ for (const format of ["ttf", "woff2"])
   document.getElementById(format).addEventListener("click", () => track("download_font"));
 
 const clear = document.getElementById("clear");
-clear.addEventListener("pointerdown", (event) => event.preventDefault());  // the keyboard stays open
 clear.addEventListener("click", () => {
   set("");
+  say();
   text.focus();
 });
 

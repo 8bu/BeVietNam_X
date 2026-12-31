@@ -9,6 +9,8 @@ from pathlib import Path
 from BeVietNam_Telex import rules as telex
 from BeVietNam_VNI import rules as vni
 from shared.fontbuild import BASE
+from shared.reference import _PLAIN
+from shared.syllables import SYLLABLES
 
 ROOT = Path(__file__).parent
 DIST = ROOT / "dist"
@@ -33,7 +35,11 @@ def build(out: Path = DIST) -> Path:
     for source in (*site, BASE, ROOT / "OFL.txt"):
         shutil.copy(source, out)
     shutil.copy(ROOT / "LICENSE", out / "MIT.txt")  # a .txt name, so a browser shows it
-    page = (demo / "index.html").read_text(encoding="utf-8").replace("/*cdn*/", json.dumps(cdn()))
+    page = (demo / "index.html").read_text(encoding="utf-8")
+    plain = {(onset + rime).translate(_PLAIN) for onset, rime in SYLLABLES}
+    english = (demo / "english.txt").read_text(encoding="utf-8").split()
+    for mark, value in (("cdn", cdn()), ("syllables", " ".join(sorted(plain))), ("english", " ".join(english))):
+        page = page.replace(f"/*{mark}*/", json.dumps(value))
     (out / "index.html").write_text(page, encoding="utf-8")
     return out
 

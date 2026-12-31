@@ -347,3 +347,115 @@ def test_iphone(browser, site, playwright):
     area.blur()
     assert page.locator("header").is_visible()
     page.context.close()
+
+
+def notice(page):
+    page.evaluate("document.fonts.ready.then(() => 0)")
+    return page.locator("#message").text_content()
+
+
+def method_of(page):
+    return page.locator("#method [aria-pressed=true]").get_attribute("value")
+
+
+def enter(page, keys):
+    area = page.locator("textarea")
+    area.fill("")
+    area.press_sequentially(keys)
+    assert area.input_value() == keys  # detection never alters the text
+
+
+@pytest.mark.parametrize("start, keys, other, name", [
+    ("vni", "Xin chaof tamj bieetj ", "telex", "Telex"),
+    ("vni", "DDaij hocj Truowngf ", "telex", "Telex"),
+    ("telex", "Xin chao2 tam5 biet65 ", "vni", "VNI"),
+    ("telex", "Truong72 D9ai5 ho5c ", "vni", "VNI"),
+])
+def test_detects_the_method(page, start, keys, other, name):
+    if start == "telex":
+        switch(page, "Telex")
+        page.evaluate("sessionStorage.clear()")
+        page.reload()
+    enter(page, keys)
+    page.locator("#message", has_text=f"Switched to {name}.").wait_for()
+    assert method_of(page) == other
+    assert page.locator("textarea").input_value() == keys
+    assert page.locator("#typed").text_content() == keys
+    page.get_by_role("button", name="Undo").click()
+    assert method_of(page) == start and notice(page) == ""
+    page.locator("textarea").press_sequentially("x ")
+    assert method_of(page) == start and notice(page) == ""
+
+
+@pytest.mark.parametrize("method, keys", [
+    ("VNI", "The car has six new boxes, now I know how to add this to a bus. "),
+    ("VNI", "I saw her as far as the law was low; see you too soon, off for tax "),
+    ("VNI", "file mp3, paper A4 and A10, year 2026, U23, B52, covid19, h264 "),
+    ("Telex", "file mp3, paper A4 and A10, year 2026, U23, B52, covid19, h264 "),
+    ("Telex", "The car has six new boxes, now I know how to add this to a bus. "),
+    ("Telex", "Xin chaof tamj bieetj tam5 biet65 "),
+    ("VNI", "Xin chao2 tam5 chaof tamj "),
+])
+def test_no_switch_without_clear_evidence(page, method, keys):
+    switch(page, method)
+    page.evaluate("sessionStorage.clear()")
+    page.reload()
+    enter(page, keys)
+    assert method_of(page) == method.lower()
+    assert notice(page) == ""
+
+
+def test_hint(page):
+    enter(page, "toi noi chaof ")  # one clear word
+    assert notice(page) == "Looks like Telex." and method_of(page) == "vni"
+    page.get_by_role("button", name="Switch", exact=True).click()
+    assert method_of(page) == "telex" and notice(page) == ""
+    assert page.locator("textarea").input_value() == "toi noi chaof "
+
+    enter(page, "chao2 ")
+    assert notice(page) == "Looks like VNI."
+    page.get_by_role("button", name="Dismiss").click()
+    page.locator("textarea").press_sequentially("tam5 biet65 ")
+    assert notice(page) == "" and method_of(page) == "telex"
+
+
+def test_mixed_text_only_hints(page):
+    enter(page, "please chaof tamj ")
+    assert notice(page) == "Looks like Telex." and method_of(page) == "vni"
+
+
+def test_hand_choice_only_hints(page):
+    switch(page, "VNI")
+    enter(page, "Xin chaof tamj bieetj ")
+    assert notice(page) == "Looks like Telex." and method_of(page) == "vni"
+    page.reload()  # the same session
+    enter(page, "Xin chaof tamj bieetj ")
+    assert notice(page) == "Looks like Telex." and method_of(page) == "vni"
+
+
+def test_paste_and_caret(page):
+    area = page.locator("textarea")
+    area.fill("")
+    area.press_sequentially("chaof tamj")  # the second word is not finished
+    assert notice(page) == "Looks like Telex." and method_of(page) == "vni"
+    area.evaluate("e => e.setSelectionRange(0, 0)")
+    area.press_sequentially("Xin ")
+    assert method_of(page) == "telex"
+    assert area.input_value() == "Xin chaof tamj"
+    assert area.evaluate("e => e.selectionStart") == 4  # the switch leaves the caret
+
+
+@pytest.mark.parametrize("width", [320, 390])
+def test_box_top_row_fits(browser, site, width):
+    page = open_page(browser, site, viewport={"width": width, "height": 700})
+    heights = lambda: page.locator("#bar").bounding_box()["height"]
+    empty = heights()
+    enter(page, "chaof ")
+    assert notice(page) == "Looks like Telex."
+    one_row = heights()
+    enter(page, "chaof tamj ")
+    assert notice(page) == "Switched to Telex."
+    if width == 390:
+        assert empty == one_row == heights()
+    assert page.evaluate("document.documentElement.scrollWidth") <= width
+    page.context.close()

@@ -19,7 +19,10 @@ uv run python build.py   # both fonts (.ttf, .woff2) and the demo site into dist
 
 ## Demo
 
-`dist/` is a static site; its page shows either font, with a VNI / Telex switch. To serve it on the LAN and open it from an iPhone or another
+`dist/` is a static site; its page shows either font, with a VNI / Telex switch in the typing box.
+The page also detects the method from the typed words: it switches by itself only on two clear words and
+nothing else, and hints otherwise. It only picks the font and never changes the text. The English words
+that are also Telex are in `demo/english.txt`, written by `uv run python -m scripts.english-words`. To serve it on the LAN and open it from an iPhone or another
 computer on the same network:
 
 ```sh
