@@ -37,6 +37,9 @@ h2 { margin: 0; font: 600 16px/1.4 var(--plain); }
 .intro { margin: 2px 0 12px; color: var(--muted-foreground); font-size: 13px; }
 .soon { display: grid; place-items: center; min-height: 96px; border: 1px dashed var(--border);
   border-radius: calc(var(--radius) * 1.6); color: var(--muted-foreground); font-size: 12px; }
+/* A blacked out line, a border so that printing and forced colours keep it. */
+.redacted { display: inline-block; max-width: 80%; border-top: 1em solid var(--foreground); vertical-align: -.15em; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* What the font makes of the keys, and the keys: one unit. */
 #type { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: calc(var(--radius) * 1.6); }
@@ -144,14 +147,14 @@ body.typing #typed { max-height: calc(var(--visible) * 0.2); }
       <p id="keys"></p>
       <p class="note" id="note"></p>
     </section>
-    <section id="chat" aria-labelledby="chat-title">
-      <h2 id="chat-title">2. BeVietNam Chat</h2>
-      <p class="intro">Turns chat slang into standard Vietnamese.</p>
+    <section aria-labelledby="two-title">
+      <h2 id="two-title">2. <span class="redacted" style="width: 11em"></span><span class="sr">Redacted</span></h2>
+      <p class="intro"><span class="redacted" style="width: 7em"></span> <span class="redacted" style="width: 12em"></span><span class="sr">Redacted</span></p>
       <div class="soon">Coming soon</div>
     </section>
-    <section id="yahoo" aria-labelledby="yahoo-title">
-      <h2 id="yahoo-title">3. BeVietNam Yahoo</h2>
-      <p class="intro">Decodes the Y2K Yahoo teencode of the 8x/9x generation into standard Vietnamese.</p>
+    <section aria-labelledby="three-title">
+      <h2 id="three-title">3. <span class="redacted" style="width: 8em"></span><span class="sr">Redacted</span></h2>
+      <p class="intro"><span class="redacted" style="width: 14em"></span> <span class="redacted" style="width: 5em"></span> <span class="redacted" style="width: 10em"></span> <span class="redacted" style="width: 6em"></span> <span class="redacted" style="width: 8em"></span><span class="sr">Redacted</span></p>
       <div class="soon">Coming soon</div>
     </section>
   </main>
