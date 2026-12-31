@@ -7,8 +7,19 @@ Be Vietnam Pro that renders VNI typing as Vietnamese: `Xin chao2 tam5 biet65` sh
 
 ```sh
 uv sync
-uv run python build.py   # dist/BeVietNam_VNI-Regular.ttf and .woff2
+uv run python build.py   # dist/BeVietNam_VNI-Regular.ttf and .woff2, plus the demo page
 ```
+
+## Demo
+
+`dist/` is a static site. To open it from an iPhone or another computer on the same network:
+
+```sh
+python3 -m http.server 8000 --bind 0.0.0.0 -d dist
+ipconfig getifaddr en0   # macOS: the address; open http://<address>:8000/
+```
+
+It runs until you press Ctrl-C.
 
 ## Test
 
@@ -24,7 +35,8 @@ uv run pytest -n 4
 | `syllables.py` | Valid onset and rime pairs, used by the two files below |
 | `vni.py` | Reference `vni(text)`: what a text must render as |
 | `build.py` | Adds the GSUB rules to the vendored base font |
-| `tests/` | Reference, HarfBuzz and browser tests |
+| `demo/index.html` | The demo page; the build copies it into `dist/` |
+| `tests/` | Reference, HarfBuzz, browser and demo tests |
 
 ## Rules beyond the spec
 

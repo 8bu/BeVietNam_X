@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BeVietNam VNI: type Vietnamese with a font</title>
+<style>
+@font-face { font-family: "BeVietNam VNI"; font-display: block;
+  src: url(BeVietNam_VNI-Regular.woff2) format("woff2"), url(BeVietNam_VNI-Regular.ttf) format("truetype"); }
+@font-face { font-family: "Be Vietnam Pro Plain"; font-display: block;
+  src: url(BeVietnamPro-Regular.ttf) format("truetype"); }
+
+:root { color-scheme: light dark; --line: #8886; --soft: #8881; --accent: #c0392b;
+  --vni: "BeVietNam VNI", sans-serif; --plain: "Be Vietnam Pro Plain", sans-serif; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0 auto; max-width: 44rem; font: 16px/1.6 var(--plain);
+  padding: max(1.25rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+           max(2rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); }
+h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 .5rem; }
+h2 { font-size: 1.1rem; margin: 2rem 0 .5rem; }
+p { margin: .5rem 0; }
+a { color: var(--accent); }
+code { font: .95em ui-monospace, monospace; background: var(--soft); border-radius: .25rem; padding: 0 .25rem; }
+
+fieldset { display: flex; margin: 1.25rem 0 .5rem; padding: 0; border: 1px solid var(--line); border-radius: .6rem; overflow: hidden; }
+legend { position: absolute; clip-path: inset(50%); }
+fieldset label { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 44px; cursor: pointer; text-align: center; }
+fieldset input { position: absolute; opacity: 0; }
+label:has(:checked) { background: var(--accent); color: #fff; }
+label:has(:focus-visible) { outline: 2px solid; outline-offset: -4px; }
+
+textarea { display: block; width: 100%; min-height: 9rem; resize: vertical; padding: .75rem 1rem;
+  font: 1.5rem/1.7 var(--vni); border: 1px solid var(--line); border-radius: .6rem; background: transparent; color: inherit; }
+body:has(#raw:checked) textarea { font-family: var(--plain); }
+
+ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+li button { display: block; width: 100%; text-align: left; padding: .6rem .9rem; cursor: pointer;
+  border: 1px solid var(--line); border-radius: .6rem; background: var(--soft); color: inherit; font: inherit; }
+li .shown { display: block; font: 1.25rem/1.6 var(--vni); }
+li .typed { display: block; opacity: .7; font-size: .9rem; overflow-wrap: anywhere; }
+
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; border-bottom: 1px solid var(--line); padding: .35rem .5rem .35rem 0; }
+.downloads { display: flex; flex-wrap: wrap; gap: .5rem; }
+.downloads a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border: 1px solid var(--line); border-radius: .6rem; }
+small { opacity: .75; }
+</style>
+
+<h1>Type Vietnamese with a font</h1>
+<p>Type VNI below, such as <code>chao2</code>. No input method and no script converts your text: the font draws it with the marks.</p>
+
+<fieldset>
+  <legend>Font of the text box</legend>
+  <label><input type="radio" name="font" id="vni" checked>BeVietNam VNI</label>
+  <label><input type="radio" name="font" id="raw">What you typed</label>
+</fieldset>
+<textarea id="text" lang="vi" aria-label="Type VNI here" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">Xin chao2 tam5 biet65</textarea>
+<p><small>The text itself stays as typed: copy, search and forms get the keys, not the marks.</small></p>
+
+<h2>Examples</h2>
+<ul></ul>
+<template><li><button type="button"><span class="shown"></span><span class="typed"></span></button></li></template>
+
+<h2>Keys</h2>
+<table>
+  <tr><th>Key</th><th>Effect</th></tr>
+  <tr><td><code>1 2 3 4 5</code></td><td>sắc, huyền, hỏi, ngã, nặng</td></tr>
+  <tr><td><code>6</code></td><td>â ê ô</td></tr>
+  <tr><td><code>7</code></td><td>ơ ư</td></tr>
+  <tr><td><code>8</code></td><td>ă</td></tr>
+  <tr><td><code>9</code></td><td>đ</td></tr>
+  <tr><td><code>0</code></td><td>removes the tone</td></tr>
+</table>
+<p>Type a key twice to keep the digit.</p>
+
+<h2>Download</h2>
+<p class="downloads">
+  <a href="BeVietNam_VNI-Regular.ttf" download>TTF</a>
+  <a href="BeVietNam_VNI-Regular.woff2" download>WOFF2</a>
+  <a href="OFL.txt">License</a>
+</p>
+<p><small>Based on <a href="https://github.com/bettergui/BeVietnamPro">Be Vietnam Pro</a>, SIL Open Font License 1.1.</small></p>
+
+<script>
+// Only puts the typed keys into the page. The fonts do the rest.
+const list = document.querySelector("ul"), template = document.querySelector("template"), text = document.getElementById("text");
+for (const typed of [
+  "Xin cha2o ta5m bie65t",
+  "Tie61ng Vie65t co1 da61u",
+  "D9a81k La81k, Ha2 No65i, D9a2 Na84ng",
+  "Truong72 D9ai5 ho5c",
+  "Phong2 A110, na8m 2026, file mp3",
+]) {
+  const item = template.content.cloneNode(true);
+  for (const line of item.querySelectorAll("span")) line.textContent = typed;
+  item.querySelector("button").addEventListener("click", () => {
+    text.value = typed;
+    text.scrollIntoView({ block: "nearest" });
+  });
+  list.append(item);
+}
+</script>
+</html>

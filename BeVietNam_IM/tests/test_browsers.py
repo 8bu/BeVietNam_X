@@ -7,7 +7,7 @@ import base64
 
 import pytest
 from cases import BRIEF, CONVERTED, ESCAPED, LITERAL
-from playwright.sync_api import sync_playwright
+from conftest import ENGINES
 
 from build import BASE
 
@@ -20,21 +20,19 @@ textarea {{ border: 0; padding: 0; height: 72px; resize: none; caret-color: tran
 </style><div></div><textarea spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>"""
 
 
-@pytest.fixture(scope="module", params=["chromium", "webkit", "firefox"])
-def page(request, font_path):
+@pytest.fixture(scope="module", params=ENGINES)
+def page(request, playwright, font_path):
     encode = lambda path: base64.b64encode(path.read_bytes()).decode()
-    with sync_playwright() as playwright:
-        browser = getattr(playwright, request.param).launch()
-        page = browser.new_page(viewport={"width": 1200, "height": 200})
-        page.set_content(PAGE.format(font=encode(font_path.with_suffix(".woff2")), upstream=encode(BASE)))
-        for family in ("vni", "upstream"):
-            assert page.evaluate(f"document.fonts.load('24px {family}').then(f => f.length)") == 1
-        yield page
-        browser.close()
+    browser = getattr(playwright, request.param).launch()
+    page = browser.new_page(viewport={"width": 1200, "height": 200})
+    page.set_content(PAGE.format(font=encode(font_path.with_suffix(".woff2")), upstream=encode(BASE)))
+    for family in ("vni", "upstream"):
+        assert page.evaluate(f"document.fonts.load('24px {family}').then(f => f.length)") == 1
+    yield page
+    browser.close()
 
 
 PLAIN = "font-family: upstream; font-kerning: normal"
-
 
 
 def picture(page, text, style=""):

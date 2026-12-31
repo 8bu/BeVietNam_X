@@ -1,5 +1,7 @@
 """Build BeVietNam_VNI: Be Vietnam Pro plus VNI conversion in its `ccmp` feature.
 
+The output directory is also the demo site: the page and what it loads.
+
 The GSUB stages, in order. Text is changed only when a whole run is a valid
 syllable; until then every glyph is a stand-in that the last stage can undo.
 
@@ -18,6 +20,7 @@ A `.v6e` variant is a letter whose key is escaped: it counts as `â` for the
 syllable check, but renders as `a`.
 """
 
+import shutil
 import unicodedata
 from pathlib import Path
 
@@ -456,6 +459,8 @@ def build(out: Path = DIST) -> Path:
     font.save(path)
     font.flavor = "woff2"
     font.save(out / f"{NAME}.woff2")
+    for source in (ROOT / "demo" / "index.html", BASE, ROOT.parent / "OFL.txt"):
+        shutil.copy(source, out)
     return path
 
 

@@ -1,6 +1,7 @@
 import pytest
 import uharfbuzz as hb
 from fontTools.ttLib import TTFont
+from playwright.sync_api import sync_playwright
 
 from build import BASE, build
 
@@ -30,6 +31,15 @@ class Shaper:
         """
         features = {"liga": False, **(features or {})}
         return "".join(self.chars.get(g, f"<{g}>") for g, *_ in self.glyphs(text, features))
+
+
+ENGINES = ["chromium", "webkit", "firefox"]
+
+
+@pytest.fixture(scope="session")
+def playwright():
+    with sync_playwright() as playwright:
+        yield playwright
 
 
 @pytest.fixture(scope="session")
