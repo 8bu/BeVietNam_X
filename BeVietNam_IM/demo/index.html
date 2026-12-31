@@ -1,89 +1,139 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BeVietNam VNI: type Vietnamese with a font</title>
+<link rel="icon" type="image/svg+xml" href="mark.svg">
+<link rel="stylesheet" href="basecoat.css">
 <style>
 @font-face { font-family: "BeVietNam VNI"; font-display: block;
   src: url(BeVietNam_VNI-Regular.woff2) format("woff2"), url(BeVietNam_VNI-Regular.ttf) format("truetype"); }
 @font-face { font-family: "Be Vietnam Pro Plain"; font-display: block;
   src: url(BeVietnamPro-Regular.ttf) format("truetype"); }
-
-:root { color-scheme: light dark; --line: #8886; --soft: #8881; --accent: #c0392b;
+:root { --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; --accent-key: #c2410c;
   --vni: "BeVietNam VNI", sans-serif; --plain: "Be Vietnam Pro Plain", sans-serif; }
-* { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-body { margin: 0 auto; max-width: 44rem; font: 16px/1.6 var(--plain);
-  padding: max(1.25rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
-           max(2rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); }
-h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 .5rem; }
-h2 { font-size: 1.1rem; margin: 2rem 0 .5rem; }
-p { margin: .5rem 0; }
-a { color: var(--accent); }
-code { font: .95em ui-monospace, monospace; background: var(--soft); border-radius: .25rem; padding: 0 .25rem; }
+/* The script keeps the height to what the screen keyboard leaves visible. */
+body { margin: 0; height: 100vh; height: 100dvh; overflow: hidden; display: grid;
+  grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
+  font: 13px/1.5 system-ui, sans-serif; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+.btn { cursor: pointer; text-decoration: none; }
+svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round;
+  stroke-linejoin: round; }
 
-fieldset { display: flex; margin: 1.25rem 0 .5rem; padding: 0; border: 1px solid var(--line); border-radius: .6rem; overflow: hidden; }
-legend { position: absolute; clip-path: inset(50%); }
-fieldset label { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 44px; cursor: pointer; text-align: center; }
-fieldset input { position: absolute; opacity: 0; }
-label:has(:checked) { background: var(--accent); color: #fff; }
-label:has(:focus-visible) { outline: 2px solid; outline-offset: -4px; }
+#panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+#brand { display: flex; align-items: center; padding: 10px 12px 2px; }
+h1 { margin: 0; min-width: 0; }
+h1 img { display: block; height: 30px; max-width: 100%; }
+#toolbar { display: flex; align-items: center; gap: 4px; padding: 8px; border-bottom: 1px solid var(--border); }
+#clear { margin-left: auto; }
+.pane { position: relative; flex: 1; min-height: 0; }
+textarea, #result { box-sizing: border-box; width: 100%; height: 100%; margin: 0; padding: 40px 16px 16px; border: 0;
+  overflow: auto; overscroll-behavior: contain; font-size: 24px; line-height: 1.7; letter-spacing: normal;
+  white-space: pre-wrap; overflow-wrap: anywhere; }
+textarea { display: block; resize: none; background: transparent; color: inherit; font-family: var(--plain); }
+.tag { position: absolute; top: 8px; left: 12px; margin: 0; line-height: 14px; pointer-events: none;
+  background: var(--background); color: var(--muted-foreground); font-weight: 400; }
+#keys { flex: none; display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 0; padding: 6px 12px 8px;
+  border-top: 1px solid var(--border); color: var(--muted-foreground); font-size: 12px; }
+#keys code { margin-right: 4px; color: var(--accent-key); font: 600 12px var(--mono); }
+#keys small { flex-basis: 100%; }
 
-textarea { display: block; width: 100%; min-height: 9rem; resize: vertical; padding: .75rem 1rem;
-  font: 1.5rem/1.7 var(--vni); border: 1px solid var(--line); border-radius: .6rem; background: transparent; color: inherit; }
-body:has(#raw:checked) textarea { font-family: var(--plain); }
+#splitter { background: var(--border); }
 
-ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
-li button { display: block; width: 100%; text-align: left; padding: .6rem .9rem; cursor: pointer;
-  border: 1px solid var(--line); border-radius: .6rem; background: var(--soft); color: inherit; font: inherit; }
-li .shown { display: block; font: 1.25rem/1.6 var(--vni); }
-li .typed { display: block; opacity: .7; font-size: .9rem; overflow-wrap: anywhere; }
+#preview { display: flex; flex-direction: column; min-width: 0; min-height: 0; background-color: #f8f9fb;
+  background-image: radial-gradient(#d5dae3 1px, transparent 1px); background-size: 18px 18px; }
+#credits { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 8px 10px 0; }
+#licenses { margin-right: auto; font-size: 11px; color: var(--muted-foreground); }
+#licenses a { color: inherit; }
+#result { font-family: var(--vni); }
+#preview .tag { top: 8px; }
 
-table { border-collapse: collapse; width: 100%; }
-th, td { text-align: left; border-bottom: 1px solid var(--line); padding: .35rem .5rem .35rem 0; }
-.downloads { display: flex; flex-wrap: wrap; gap: .5rem; }
-.downloads a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border: 1px solid var(--line); border-radius: .6rem; }
-small { opacity: .75; }
+#gallery > div { display: flex; width: min(560px, 100% - 16px); max-width: none; max-height: calc(100% - 32px); gap: 10px; }
+#gallery h2 { margin: 0; }
+#cards { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 3px; display: grid;
+  grid-auto-rows: max-content; gap: 8px; }
+#cards .card { align-items: stretch; gap: 0; padding: 8px 12px; font: inherit; text-align: left; cursor: pointer; }
+#cards .card:hover { background: var(--muted); }
+#cards .shown { font: 18px/1.7 var(--vni); }
+#cards small { color: var(--muted-foreground); font: 12px var(--mono); overflow-wrap: anywhere; }
+
+@media (max-width: 720px) {
+  body { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 1px minmax(0, 1fr); }
+  #brand { padding-top: max(8px, env(safe-area-inset-top)); }
+  h1 img { height: 28px; }
+  #toolbar { padding: 6px; }
+  #toolbar .btn, #credits .btn { height: 36px; }
+  textarea, #result { font-size: 20px; }
+  #keys { padding: 4px 12px; gap: 0 10px; font-size: 11px; }
+  #keys small { display: none; }
+}
+/* Little height, as above a phone's keyboard: the two texts come first. */
+body.short #brand, body.short #toolbar, body.short #keys { display: none; }
+body.short #credits { display: none; }
 </style>
 
-<h1>Type Vietnamese with a font</h1>
-<p>Type VNI below, such as <code>chao2</code>. No input method and no script converts your text: the font draws it with the marks.</p>
+<section id="panel">
+  <header id="brand"><h1><img src="logo.svg" alt="BeVietNam VNI"></h1></header>
+  <div id="toolbar" role="toolbar" aria-label="Text options">
+    <button type="button" class="btn" data-variant="outline" data-size="sm" id="examples" aria-haspopup="dialog" aria-controls="gallery">Examples
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+    </button>
+    <button type="button" class="btn" data-variant="ghost" data-size="sm" id="clear">Clear</button>
+  </div>
+  <div class="pane">
+    <span class="badge tag" data-variant="outline">You type · Be Vietnam Pro</span>
+    <textarea id="text" lang="vi" aria-label="Type VNI here" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">Xin chao2 tam5 biet65</textarea>
+  </div>
+  <p id="keys">
+    <span><code>1</code>sắc</span><span><code>2</code>huyền</span><span><code>3</code>hỏi</span><span><code>4</code>ngã</span><span><code>5</code>nặng</span>
+    <span><code>6</code>â ê ô</span><span><code>7</code>ơ ư</span><span><code>8</code>ă</span><span><code>9</code>đ</span><span><code>0</code>no tone</span>
+    <span>type a key twice to keep the digit</span>
+    <small>The text stays as typed: copy, search and forms get the keys, not the marks.</small>
+  </p>
+</section>
+<div id="splitter"></div>
+<main id="preview">
+  <header id="credits">
+    <nav id="licenses" aria-label="Licenses"><a href="OFL.txt">Font: OFL 1.1</a> · <a href="LICENSE.md">Notices</a> · <a href="https://github.com/bettergui/BeVietnamPro">Be Vietnam Pro</a></nav>
+    <a class="btn" data-variant="outline" data-size="sm" href="BeVietNam_VNI-Regular.ttf" download>TTF</a>
+    <a class="btn" data-variant="outline" data-size="sm" href="BeVietNam_VNI-Regular.woff2" download>WOFF2</a>
+  </header>
+  <div class="pane">
+    <span class="badge tag" data-variant="outline">The same text · BeVietNam VNI</span>
+    <div id="result" lang="vi" role="region" aria-label="Rendered by the font" tabindex="0"></div>
+  </div>
+</main>
 
-<fieldset>
-  <legend>Font of the text box</legend>
-  <label><input type="radio" name="font" id="vni" checked>BeVietNam VNI</label>
-  <label><input type="radio" name="font" id="raw">What you typed</label>
-</fieldset>
-<textarea id="text" lang="vi" aria-label="Type VNI here" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">Xin chao2 tam5 biet65</textarea>
-<p><small>The text itself stays as typed: copy, search and forms get the keys, not the marks.</small></p>
-
-<h2>Examples</h2>
-<ul></ul>
-<template><li><button type="button"><span class="shown"></span><span class="typed"></span></button></li></template>
-
-<h2>Keys</h2>
-<table>
-  <tr><th>Key</th><th>Effect</th></tr>
-  <tr><td><code>1 2 3 4 5</code></td><td>sắc, huyền, hỏi, ngã, nặng</td></tr>
-  <tr><td><code>6</code></td><td>â ê ô</td></tr>
-  <tr><td><code>7</code></td><td>ơ ư</td></tr>
-  <tr><td><code>8</code></td><td>ă</td></tr>
-  <tr><td><code>9</code></td><td>đ</td></tr>
-  <tr><td><code>0</code></td><td>removes the tone</td></tr>
-</table>
-<p>Type a key twice to keep the digit.</p>
-
-<h2>Download</h2>
-<p class="downloads">
-  <a href="BeVietNam_VNI-Regular.ttf" download>TTF</a>
-  <a href="BeVietNam_VNI-Regular.woff2" download>WOFF2</a>
-  <a href="OFL.txt">License</a>
-</p>
-<p><small>Based on <a href="https://github.com/bettergui/BeVietnamPro">Be Vietnam Pro</a>, SIL Open Font License 1.1.</small></p>
+<dialog id="gallery" class="dialog" aria-labelledby="heading">
+  <div>
+    <header><h2 id="heading">Examples</h2></header>
+    <div id="cards"></div>
+    <button type="button" class="btn" data-variant="ghost" data-size="icon" id="close" aria-label="Close">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+    </button>
+  </div>
+</dialog>
+<template><button type="button" class="card"><span class="shown" lang="vi"></span><small></small></button></template>
 
 <script>
-// Only puts the typed keys into the page. The fonts do the rest.
-const list = document.querySelector("ul"), template = document.querySelector("template"), text = document.getElementById("text");
+// Nothing here converts text: it copies the typed keys, unchanged, and the fonts do the rest.
+const text = document.getElementById("text"), result = document.getElementById("result");
+const gallery = document.getElementById("gallery"), template = document.querySelector("template");
+
+function mirror() {
+  result.textContent = text.value;
+  if (text.selectionStart === text.value.length) result.scrollTop = result.scrollHeight;
+}
+function set(value) {
+  text.value = value;
+  mirror();
+}
+text.addEventListener("input", mirror);
+mirror();
+
 for (const typed of [
   "Xin cha2o ta5m bie65t",
   "Tie61ng Vie65t co1 da61u",
@@ -91,13 +141,29 @@ for (const typed of [
   "Truong72 D9ai5 ho5c",
   "Phong2 A110, na8m 2026, file mp3",
 ]) {
-  const item = template.content.cloneNode(true);
-  for (const line of item.querySelectorAll("span")) line.textContent = typed;
-  item.querySelector("button").addEventListener("click", () => {
-    text.value = typed;
-    text.scrollIntoView({ block: "nearest" });
+  const card = template.content.cloneNode(true).firstElementChild;
+  for (const line of card.children) line.textContent = typed;
+  card.addEventListener("click", () => {
+    set(typed);
+    gallery.close();
   });
-  list.append(item);
+  document.getElementById("cards").append(card);
 }
+document.getElementById("examples").addEventListener("click", () => gallery.showModal());
+document.getElementById("close").addEventListener("click", () => gallery.close());
+document.getElementById("clear").addEventListener("click", () => {
+  set("");
+  text.focus();
+});
+
+// iOS lays the keyboard over the page: fit both texts into what stays visible.
+function fit() {
+  const height = window.visualViewport.height * window.visualViewport.scale;
+  document.body.style.height = `${height}px`;
+  document.body.classList.toggle("short", height < 500);
+  window.scrollTo(0, 0);
+}
+window.visualViewport.addEventListener("resize", fit);
+fit();
 </script>
 </html>

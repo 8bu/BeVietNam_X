@@ -508,7 +508,9 @@ def build(out: Path = DIST) -> Path:
     font.save(path)
     font.flavor = "woff2"
     font.save(out / f"{NAME}.woff2")
-    for source in (ROOT / "demo" / "index.html", BASE, ROOT.parent / "OFL.txt"):
+    demo = ROOT / "demo"
+    site = [demo / "index.html", *(demo / "logo").glob("*.svg"), *(demo / "vendor" / "basecoat").iterdir()]
+    for source in (*site, BASE, ROOT.parent / "OFL.txt"):
         shutil.copy(source, out)
     return path
 

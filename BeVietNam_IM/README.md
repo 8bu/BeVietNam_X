@@ -36,7 +36,9 @@ uv run pytest -n 4
 | `syllables.py` | Valid onset and rime pairs, used by the two files below |
 | `vni.py` | Reference `vni(text)`: what a text must render as |
 | `build.py` | Adds the GSUB rules to the vendored base font |
-| `demo/index.html` | The demo page; the build copies it into `dist/` |
+| `demo/index.html` | The demo page; the build copies it, the logos and the styles into `dist/` |
+| `demo/logo/` | Logo set, drawn by `demo/make_logo.py` from the vendored font |
+| `demo/vendor/basecoat/` | Page styles, written by `scripts/vendor-ui.sh` (needs Node) |
 | `tests/` | Reference, HarfBuzz, browser and demo tests |
 
 ## Rules beyond the spec
